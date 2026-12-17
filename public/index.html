@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>RTF Colour Prediction</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:480px;margin:0 auto;padding:8px 10px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;color:#facc15;text-shadow:0 2px 8px rgba(250,204,21,.4)}
+.icon{background:#1a1a1a;border:0;font-size:20px;cursor:pointer;color:#fff;width:40px;height:40px;border-radius:50%}
+.wallet{background:linear-gradient(135deg,#1f2937,#111827);border-radius:18px;padding:16px;text-align:center;margin:10px 0;border:1px solid #374151}
+.wallet .amt{font-size:32px;font-weight:900;color:#fde68a}
+.wallet .lbl{color:#9ca3af;font-size:13px;margin-top:4px}
+.wallet .sub{color:#6b7280;font-size:11px;margin-top:6px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#1a1a1a;border-radius:14px;padding:6px;margin:10px 0}
+.mode{border:0;border-radius:10px;background:transparent;color:#9ca3af;padding:10px 2px;font-weight:800;cursor:pointer;font-size:13px}
+.mode.on{background:linear-gradient(#fde68a,#d97706);color:#451a03}
+.mode span{display:block;font-size:20px}
+.ticket{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;border-radius:16px;padding:14px;display:flex;justify-content:space-between;gap:8px;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+.how{border:1px solid #92400e;border-radius:999px;padding:6px 12px;background:transparent;font-weight:700;font-size:12px;color:#451a03}
+.balls{display:flex;gap:5px;margin-top:10px}
+.ball{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;border:2px solid #fff5;font-size:14px}
+.red{background:radial-gradient(circle at 35% 30%,#fecaca,#dc2626)}
+.green{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a)}
+.violet{background:radial-gradient(circle at 35% 30%,#ddd6fe,#7c3aed)}
+.time{text-align:right}
+.digits{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
+.digit{background:#111;color:#fff;font-size:24px;font-weight:900;border-radius:5px;padding:2px 7px;min-width:22px;text-align:center}
+.period{margin-top:6px;font-weight:700;font-size:12px;color:#78350f}
+.panel{background:#141414;border-radius:16px;padding:12px;margin:10px 0;border:1px solid #262626}
+.colours{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cbtn{border:0;border-radius:10px 20px 10px 20px;padding:14px 4px;color:#fff;font-size:17px;font-weight:900;cursor:pointer;box-shadow:inset 0 -4px rgba(0,0,0,.3)}
+.cbtn:disabled{opacity:.4;cursor:not-allowed}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 2px}
+.nbtn{aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.2);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.nbtn:disabled{opacity:.4}
+.nbtn.red{background:radial-gradient(circle at 35% 30%,#fecaca,#dc2626)}
+.nbtn.green{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a)}
+.nbtn.violet{background:radial-gradient(circle at 35% 30%,#ddd6fe,#7c3aed)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:0;border-radius:8px;background:#262626;color:#d1d5db;padding:9px 12px;font-weight:900;cursor:pointer;font-size:13px}
+.chip.on{background:#16a34a;color:#fff}
+.chip.rand{background:transparent;border:1px solid #ef4444;color:#ef4444}
+.bigsmall{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+.bigsmall button{border:0;padding:15px;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+.bigsmall button:disabled{opacity:.4}
+.big{background:#f59e0b;border-radius:999px 0 0 999px}
+.smallb{background:#3b82f6;border-radius:0 999px 999px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.tab{border:0;border-radius:10px;padding:12px 4px;background:#1a1a1a;color:#9ca3af;font-weight:900;font-size:13px}
+.tab.on{background:linear-gradient(#fde68a,#d97706);color:#451a03}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 4px;text-align:center;border-bottom:1px solid #262626}
+th{color:#9ca3af;font-weight:800;font-size:12px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%}
+#status{text-align:center;font-weight:800;color:#fde68a;min-height:20px;margin:8px;font-size:13px}
+.sheetbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10;align-items:flex-end}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:auto;background:#141414;border-radius:22px 22px 0 0;overflow:hidden;border-top:2px solid #f59e0b}
+.sheethead{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;text-align:center;padding:14px;font-weight:900}
+.selpick{background:#fff;color:#111;border-radius:10px;padding:10px;margin:10px 20px;font-weight:800}
+.sheetbody{padding:14px}
+.sheetrow{display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;border:0;border-radius:8px;background:#f59e0b;font-size:20px;font-weight:900;cursor:pointer;color:#000}
+.qty input{width:80px;padding:9px;text-align:center;font-size:16px;border-radius:8px;border:0;background:#262626;color:#fff;font-weight:800}
+.actions{display:grid;grid-template-columns:1fr 2fr}
+.actions button{border:0;padding:16px;font-size:16px;font-weight:900;cursor:pointer}
+.cancel{background:#374151;color:#fff}
+.confirm{background:#f59e0b;color:#000}
+.confirm:disabled{background:#4b5563;color:#9ca3af;cursor:not-allowed}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#111827f0;color:#fff;border:2px solid #f59e0b;border-radius:14px;padding:14px 20px;font-weight:900;z-index:30;display:none;text-align:center;max-width:88%;box-shadow:0 8px 32px rgba(0,0,0,.6)}
+.bigcount{display:none;position:fixed;inset:0;z-index:15;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.4);pointer-events:none}
+.bigcount span{background:#374151f0;color:#fbbf24;font-size:140px;font-weight:900;border-radius:22px;padding:10px 32px;line-height:1}
+.resultpop{display:none;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.7);align-items:center;justify-content:center}
+.resultcard{background:linear-gradient(160deg,#451a03,#111827);border:3px solid #f59e0b;border-radius:22px;padding:24px;text-align:center;max-width:340px;width:88%;box-shadow:0 16px 48px rgba(0,0,0,.8)}
+.resultcard h2{margin:4px;font-size:30px}
+.resultcard .rball{width:80px;height:80px;border-radius:50%;margin:14px auto;display:grid;place-items:center;font-size:40px;font-weight:900;color:#fff;border:4px solid rgba(255,255,255,.5)}
+.resultcard button{background:#f59e0b;border:0;border-radius:999px;padding:12px 28px;font-weight:900;font-size:15px;cursor:pointer;color:#000}
+.offline-banner{background:#7f1d1d;color:#fff;padding:8px;text-align:center;font-weight:800;font-size:12px;border-radius:8px;margin:8px 0;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="icon" id="sound" title="Sound">🔇</button>
+    <div class="logo">RTF GAME</div>
+    <button class="icon" id="help">❓</button>
+  </div>
+  <div class="offline-banner" id="offlineBanner">⚠️ Network issue — retrying...</div>
+  <div class="wallet">
+    <div class="amt" id="bal">—</div>
+    <div class="lbl">💰 Total Balance</div>
+    <div class="sub" id="walletDetail"></div>
+  </div>
+  <div class="modes" id="modes"></div>
+  <div class="ticket">
+    <div>
+      <button class="how" id="how">📖 How to play</button>
+      <div id="modeName" style="margin-top:8px;font-weight:800;font-size:14px"></div>
+      <div class="balls" id="last5"></div>
+    </div>
+    <div class="time">
+      <b style="font-size:12px">Time remaining</b>
+      <div class="digits" id="digits"></div>
+      <div class="period" id="period"></div>
+    </div>
+  </div>
+  <div id="status">Colour, number ya Big/Small chuno</div>
+  <div class="panel">
+    <div class="colours">
+      <button class="cbtn green" data-pick="green">Green</button>
+      <button class="cbtn violet" data-pick="violet">Violet</button>
+      <button class="cbtn red" data-pick="red">Red</button>
+    </div>
+    <div class="nums" id="nums"></div>
+    <div class="row">
+      <button class="chip rand" id="random">Random</button>
+      <span id="mults"></span>
+    </div>
+    <div class="bigsmall">
+      <button class="big" data-pick="Big">Big</button>
+      <button class="smallb" data-pick="Small">Small</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="gameTab">Game history</button>
+    <button class="tab" id="myTab">My history</button>
+    <button class="tab" id="refTab">Referral</button>
+  </div>
+  <div class="panel" id="histBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="bigcount" id="bigcount"><span id="bc1">0</span><span id="bc2">5</span></div>
+<div class="resultpop" id="resultpop">
+  <div class="resultcard">
+    <div id="resEmoji" style="font-size:48px"></div>
+    <h2 id="resTitle"></h2>
+    <div class="rball" id="resBall"></div>
+    <div id="resText" style="font-weight:800;margin:10px;font-size:14px"></div>
+    <button id="resOk">OK</button>
+  </div>
+</div>
+
+<div class="sheetbg" id="sheetbg">
+  <div class="sheet">
+    <div class="sheethead">
+      <div id="sheetMode"></div>
+      <div class="selpick" id="selPick"></div>
+    </div>
+    <div class="sheetbody">
+      <div class="sheetrow"><b>Amount (₹)</b><span id="baseChips"></span></div>
+      <div class="sheetrow"><b>Quantity</b><span class="qty"><button id="minus">−</button><input id="qty" type="number" value="1" min="1"><button id="plus">+</button></span></div>
+      <div class="row" id="sheetMults"></div>
+    </div>
+    <div class="actions">
+      <button class="cancel" id="cancel">Cancel</button>
+      <button class="confirm" id="confirm"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TG = window.Telegram?.WebApp;
+const INIT_DATA = TG?.initData || '';
+const USER = TG?.initDataUnsafe?.user || null;
+
+if (TG) { try { TG.ready(); TG.expand(); } catch(e) {} }
+
+let mode = 30;
+let curRound = null;
+let endsAt = 0;
+let pick = null;
+let base = 10;
+let qty = 1;
+let mult = 1;
+let quickMult = 1;
+let myBets = [];
+let soundOn = false;
+let audioCtx = null;
+let lastTick = -1;
+let activeTab = 'game';
+let lastHistory = [];
+let balance = { deposit: 0, bonus: 0, winning: 0, total: 0, referral: 0 };
+let betInFlight = false;
+
+const $ = id => document.getElementById(id);
+const colourOf = n => (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
+
+// ── Sound ──
+document.addEventListener('pointerdown', () => {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      soundOn = true;
+      $('sound').textContent = '🔊';
+    } catch(e) {}
+  }
+  if (audioCtx) audioCtx.resume();
+}, { once: true });
+
+$('sound').onclick = () => {
+  soundOn = !soundOn;
+  $('sound').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn && !audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  if (audioCtx) audioCtx.resume();
+};
+
+function tick() {
+  if (!soundOn || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t); o.stop(t + 0.22);
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.style.display = 'none', 2200);
+}
+
+// ── Build modes ──
+[30, 60, 180, 300].forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'mode' + (m === mode ? ' on' : '');
+  b.innerHTML = `<span>◷</span>${m < 60 ? m + 's' : (m/60) + 'min'}`;
+  b.onclick = () => {
+    mode = m;
+    curRound = null;
+    document.querySelectorAll('.mode').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    sync();
+  };
+  $('modes').appendChild(b);
+});
+
+// ── Build numbers ──
+for (let i = 0; i < 10; i++) {
+  const b = document.createElement('button');
+  b.className = 'nbtn ' + colourOf(i);
+  b.textContent = i;
+  b.dataset.pick = String(i);
+  $('nums').appendChild(b);
+}
+
+// ── Build multipliers ──
+[1, 5, 10, 20, 50, 100].forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'chip' + (m === 1 ? ' on' : '');
+  b.textContent = 'X' + m;
+  b.onclick = () => {
+    quickMult = m;
+    [...$('mults').children].forEach(x => x.classList.toggle('on', x === b));
+  };
+  $('mults').appendChild(b);
+
+  const c = document.createElement('button');
+  c.className = 'chip' + (m === 1 ? ' on' : '');
+  c.textContent = 'X' + m;
+  c.onclick = () => {
+    mult = m;
+    [...$('sheetMults').children].forEach(x => x.classList.toggle('on', x === c));
+    updateTotal();
+  };
+  $('sheetMults').appendChild(c);
+});
+
+// ── Build base amounts ──
+[10, 50, 100, 500, 1000].forEach(v => {
+  const b = document.createElement('button');
+  b.className = 'chip' + (v === 10 ? ' on' : '');
+  b.textContent = '₹' + v;
+  b.onclick = () => {
+    base = v;
+    [...$('baseChips').children].forEach(x => x.classList.toggle('on', x === b));
+    updateTotal();
+  };
+  $('baseChips').appendChild(b);
+});
+
+function total() { return base * qty * mult; }
+function updateTotal() { $('confirm').textContent = 'Pay ₹' + total().toLocaleString('en-IN'); }
+
+// ── Open sheet ──
+function openSheet(p) {
+  if (Math.ceil((endsAt - Date.now()) / 1000) <= 5) {
+    toast('⏰ Last 5 second me bet nahi lag sakta');
+    return;
+  }
+  pick = p;
+  qty = 1;
+  $('qty').value = 1;
+  mult = quickMult;
+  [...$('sheetMults').children].forEach((x, i) => x.classList.toggle('on', [1,5,10,20,50,100][i] === mult));
+  $('sheetMode').textContent = 'Mode ' + (mode < 60 ? mode + 's' : (mode/60) + 'min');
+  const pickLabel = /^[0-9]$/.test(p) ? 'Number ' + p : (p === 'Big' || p === 'Small') ? p : p.charAt(0).toUpperCase() + p.slice(1);
+  $('selPick').textContent = 'Select ' + pickLabel;
+  updateTotal();
+  $('sheetbg').style.display = 'flex';
+}
+
+document.querySelectorAll('[data-pick]').forEach(b => {
+  b.onclick = () => openSheet(b.dataset.pick);
+});
+
+$('random').onclick = () => openSheet(String(Math.floor(Math.random() * 10)));
+$('cancel').onclick = () => $('sheetbg').style.display = 'none';
+$('minus').onclick = () => { qty = Math.max(1, qty - 1); $('qty').value = qty; updateTotal(); };
+$('plus').onclick = () => { qty++; $('qty').value = qty; updateTotal(); };
+$('qty').oninput = () => { qty = Math.max(1, Math.floor(Number($('qty').value) || 1)); updateTotal(); };
+
+$('resOk').onclick = () => $('resultpop').style.display = 'none';
+
+// ── Place bet ──
+$('confirm').onclick = async () => {
+  if (betInFlight) return;
+  const left = Math.ceil((endsAt - Date.now()) / 1000);
+  if (left <= 5) {
+    $('sheetbg').style.display = 'none';
+    toast('⏰ Last 5 second me bet nahi lag sakta');
+    return;
+  }
+  const amt = total();
+  if (amt > balance.total) {
+    toast('❌ Balance kam hai');
+    return;
+  }
+
+  // Determine choice_type
+  let choice_type = 'number';
+  if (pick === 'Big' || pick === 'Small') choice_type = 'bigsmall';
+  else if (pick === 'red' || pick === 'green' || pick === 'violet') choice_type = 'colour';
+
+  betInFlight = true;
+  $('confirm').disabled = true;
+  $('confirm').textContent = 'Placing...';
+
+  try {
+    const r = await fetch('/api/bet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        initData: INIT_DATA,
+        mode: mode,
+        round: curRound,
+        choice: pick,
+        choice_type: choice_type,
+        amount: amt
+      })
+    }).then(res => res.json());
+
+    if (r.ok) {
+      balance = r.balance;
+      updateBalanceUI();
+      $('sheetbg').style.display = 'none';
+      $('status').textContent = `✅ Bet placed: ${pick} — ₹${amt.toLocaleString('en-IN')}. Result ka wait karo...`;
+      toast('✅ Bet placed!\n' + pick + ' • ₹' + amt.toLocaleString('en-IN'));
+      loadMyBets();
+    } else {
+      const errMap = {
+        'insufficient_balance': '❌ Balance kam hai',
+        'already_bet': '❌ Is round me already bet hai',
+        'too_late': '⏰ Time khatam',
+        'wrong_round': '⏰ Round change ho gaya — retry karo',
+        'invalid_auth': '❌ Auth fail — mini-app reopen karo',
+        'banned': '🚫 Aapko ban kiya gaya hai'
+      };
+      toast(errMap[r.error] || '❌ Bet nahi lag payi');
+      if (r.error === 'wrong_round') sync();
+    }
+  } catch (e) {
+    toast('❌ Network error — retry karo');
+  } finally {
+    betInFlight = false;
+    $('confirm').disabled = false;
+    updateTotal();
+  }
+};
+
+// ── How to play ──
+$('how').onclick = () => alert(
+  'Colour Prediction Game\n\n' +
+  '• Big/Small — 2x\n' +
+  '• Red/Green — 2x\n' +
+  '• Violet — 4.5x\n' +
+  '• Exact Number — 9x\n\n' +
+  'Last 5 second me bet nahi lag sakta.\n' +
+  'Bet lagane par deposit/bonus se deduct hota hai.\n' +
+  'Jeetne par winning me add hota hai (withdrawable).'
+);
+
+$('help').onclick = () => alert('RTF Colour Prediction\n\nSupport: @RTFGAMMING\nChannel: @RTFGAMINGHACK0');
+
+// ── Balance UI ──
+function updateBalanceUI() {
+  $('bal').textContent = '₹' + (balance.total || 0).toLocaleString('en-IN');
+  $('walletDetail').textContent = `Deposit: ₹${balance.deposit} • Bonus: ₹${balance.bonus} • Winning: ₹${balance.winning}`;
+}
+
+// ── Sync state ──
+async function sync() {
+  try {
+    const d = await fetch('/api/state?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA))
+      .then(r => r.json());
+
+    if (d.error) {
+      if (d.error === 'invalid_auth') {
+        $('status').textContent = '❌ Auth fail — mini-app reopen karo';
+      }
+      return;
+    }
+
+    const changed = curRound !== null && d.round !== curRound;
+    curRound = d.round;
+    endsAt = d.endsAt;
+
+    balance = d.balance;
+    updateBalanceUI();
+
+    $('modeName').textContent = 'Mode ' + (mode < 60 ? mode + 's' : (mode/60) + 'min');
+    $('period').textContent = 'Period #' + d.period;
+    $('last5').innerHTML = d.history.slice(0, 5).map(r =>
+      `<div class="ball ${r.colour}">${r.number}</div>`
+    ).join('');
+
+    lastHistory = d.history;
+    if (activeTab === 'game') renderGameHistory();
+
+    if (changed) {
+      settleMyBets();
+    }
+  } catch (e) {
+    $('offlineBanner').style.display = 'block';
+    setTimeout(() => $('offlineBanner').style.display = 'none', 3000);
+  }
+}
+
+// ── Settle my pending bets ──
+async function settleMyBets() {
+  for (const b of myBets.filter(x => x.result === 'pending' && x.mode === mode && x.round < curRound)) {
+    try {
+      const r = await fetch(`/api/result?mode=${b.mode}&round=${b.round}`).then(res => res.json());
+      if (r.error) continue;
+
+      // Determine win
+      let win = false;
+      let mult = 1;
+      if (b.choice_type === 'bigsmall') {
+        win = b.choice === r.bigSmall;
+        mult = 2;
+      } else if (b.choice_type === 'colour') {
+        win = b.choice === r.colour;
+        mult = b.choice === 'violet' ? 4.5 : 2;
+      } else if (b.choice_type === 'number') {
+        win = String(b.choice) === String(r.number);
+        mult = 9;
+      }
+
+      const prize = win ? Math.floor(b.amount * mult) : 0;
+
+      // Note: server already settled bet. Client-side we just display.
+      $('status').innerHTML = win
+        ? `🏆 Jeet gaye! Result ${r.number} ${r.colour} ${r.bigSmall}. +₹${prize.toLocaleString('en-IN')}`
+        : `Better luck next time. Result ${r.number} ${r.colour} ${r.bigSmall}.`;
+
+      $('resEmoji').textContent = win ? '🏆🎉' : '😢';
+      $('resTitle').textContent = win ? 'Jeet Gaye!' : 'Better Luck';
+      $('resTitle').style.color = win ? '#fde68a' : '#fff';
+
+      const rb = $('resBall');
+      rb.textContent = r.number;
+      rb.className = 'rball ' + r.colour;
+
+      $('resText').innerHTML = `Result: ${r.number} • ${r.colour} • ${r.bigSmall}<br>` +
+        `${win ? '+' : '-'}₹${(win ? prize : b.amount).toLocaleString('en-IN')}<br>` +
+        `Balance: ₹${balance.total.toLocaleString('en-IN')}`;
+      $('resultpop').style.display = 'flex';
+      setTimeout(() => $('resultpop').style.display = 'none', 6000);
+    } catch (e) {}
+  }
+  loadMyBets();
+}
+
+// ── Render history tables ──
+function renderGameHistory() {
+  $('histBox').innerHTML = '<table><tr><th>Period</th><th>Number</th><th>Big/Small</th><th>Colour</th></tr>' +
+    lastHistory.map(r =>
+      `<tr>
+        <td>${r.period.slice(-6)}</td>
+        <td style="font-size:22px;font-weight:900;color:${r.colour==='red'?'#ef4444':r.colour==='green'?'#22c55e':'#a78bfa'}">${r.number}</td>
+        <td>${r.bigSmall}</td>
+        <td><span class="dot" style="background:${r.colour==='red'?'#ef4444':r.colour==='green'?'#22c55e':'#8b5cf6'}"></span></td>
+      </tr>`
+    ).join('') + '</table>';
+}
+
+async function loadMyBets() {
+  try {
+    const d = await fetch('/api/my-bets?initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
+    if (d.bets) {
+      myBets = d.bets;
+    }
+  } catch(e) {}
+}
+
+function renderMyHistory() {
+  if (!myBets.length) {
+    $('histBox').innerHTML = '<table><tr><td colspan="5" style="padding:20px;color:#9ca3af">Abhi koi bet history nahi hai</td></tr></table>';
+    return;
+  }
+  $('histBox').innerHTML = '<table><tr><th>Round</th><th>Choice</th><th>Amount</th><th>Result</th><th>Payout</th></tr>' +
+    myBets.slice(0, 20).map(b =>
+      `<tr>
+        <td>${String(b.round).slice(-5)}</td>
+        <td>${b.choice}</td>
+        <td>₹${b.amount}</td>
+        <td style="color:${b.result==='win'?'#22c55e':b.result==='loss'?'#ef4444':'#facc15'};font-weight:800">${b.result === 'pending' ? '⏳' : (b.result === 'win' ? '🏆 Win' : '💔 Loss')}</td>
+        <td>${b.payout > 0 ? '+₹' + b.payout : '—'}</td>
+      </tr>`
+    ).join('') + '</table>';
+}
+
+function renderReferral() {
+  const botUsername = TG?.initDataUnsafe?.user?.id ? '' : '';
+  $('histBox').innerHTML = `
+    <div style="padding:14px;text-align:center">
+      <div style="font-size:13px;color:#9ca3af;margin-bottom:12px">Referral Balance</div>
+      <div style="font-size:28px;font-weight:900;color:#fde68a">₹${balance.referral || 0}</div>
+      <button id="convertRefBtn" style="margin-top:16px;padding:12px 24px;background:#f59e0b;color:#000;border:0;border-radius:999px;font-weight:900;cursor:pointer">🔄 Convert → Winning</button>
+      <div style="font-size:11px;color:#6b7280;margin-top:12px">Referral link /start command se milega</div>
+    </div>
+  `;
+  $('convertRefBtn').onclick = async () => {
+    try {
+      const r = await fetch('/api/convert-ref', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: INIT_DATA })
+      }).then(res => res.json());
+      if (r.ok) {
+        toast(`✅ ₹${r.converted} converted!`);
+        balance = r.balance;
+        updateBalanceUI();
+        renderReferral();
+      } else {
+        toast('❌ Convert nahi hua');
+      }
+    } catch (e) {
+      toast('❌ Network error');
+    }
+  };
+}
+
+// ── Tabs ──
+$('gameTab').onclick = () => {
+  activeTab = 'game';
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  $('gameTab').classList.add('on');
+  renderGameHistory();
+};
+$('myTab').onclick = () => {
+  activeTab = 'my';
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  $('myTab').classList.add('on');
+  loadMyBets().then(renderMyHistory);
+};
+$('refTab').onclick = () => {
+  activeTab = 'ref';
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  $('refTab').classList.add('on');
+  renderReferral();
+};
+
+// ── Timer display ──
+setInterval(() => {
+  const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+  const mm = String(Math.floor(left / 60)).padStart(2, '0');
+  const ss = String(left % 60).padStart(2, '0');
+  $('digits').innerHTML = (mm + ':' + ss).split('').map(c =>
+    c === ':' ? '<b style="font-size:20px">:</b>' : `<span class="digit">${c}</span>`
+  ).join('');
+
+  const bc = $('bigcount');
+  if (left <= 5 && left > 0) {
+    bc.style.display = 'flex';
+    $('bc1').textContent = '0';
+    $('bc2').textContent = left;
+  } else {
+    bc.style.display = 'none';
+  }
+  if (left !== lastTick) {
+    lastTick = left;
+    if (left <= 5 && left > 0) tick();
+  }
+  if (left <= 0) sync();
+}, 200);
+
+// ── Start ──
+sync();
+setInterval(sync, 3000);
+setInterval(loadMyBets, 10000);
+</script>
+</body>
+</html>
