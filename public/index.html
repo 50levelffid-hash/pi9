@@ -6,29 +6,108 @@
 <title>RTF Colour Prediction</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-/* ... existing styles ... */
-.betcard{display:flex;align-items:center;gap:10px;background:#1a1a1a;border:1px solid #262626;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
-.betbadge{width:52px;height:52px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff;flex-shrink:0}
-.betbadge.Small{background:#3b82f6}.betbadge.Big{background:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Arial;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:480px;margin:0 auto;padding:8px 10px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;color:#facc15;text-shadow:0 2px 8px rgba(250,204,21,.4)}
+.icon{background:#1a1a1a;border:0;font-size:20px;cursor:pointer;color:#fff;width:40px;height:40px;border-radius:50%}
+.wallet{background:linear-gradient(135deg,#1f2937,#111827);border-radius:18px;padding:16px;text-align:center;margin:10px 0;border:1px solid #374151;cursor:pointer}
+.wallet .amt{font-size:32px;font-weight:900;color:#fde68a}
+.wallet .lbl{color:#9ca3af;font-size:13px;margin-top:4px}
+.wallet .sub{color:#cbd5e1;font-size:12px;margin-top:8px;font-weight:700;display:flex;justify-content:center;gap:14px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#1a1a1a;border-radius:14px;padding:6px;margin:10px 0}
+.mode{border:0;border-radius:10px;background:transparent;color:#9ca3af;padding:10px 2px;font-weight:800;cursor:pointer;font-size:13px}
+.mode.on{background:linear-gradient(#fde68a,#d97706);color:#451a03}
+.mode span{display:block;font-size:20px}
+.ticket{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;border-radius:16px;padding:14px;display:flex;justify-content:space-between;gap:8px;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+.how{border:1px solid #92400e;border-radius:999px;padding:6px 12px;background:transparent;font-weight:700;font-size:12px;color:#451a03;cursor:pointer}
+.balls{display:flex;gap:5px;margin-top:10px}
+.ball{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;border:2px solid #fff5;font-size:14px}
+.red{background:radial-gradient(circle at 35% 30%,#fecaca,#dc2626)}
+.green{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a)}
+.violet{background:radial-gradient(circle at 35% 30%,#ddd6fe,#7c3aed)}
+.time{text-align:right}
+.digits{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
+.digit{background:#111;color:#fff;font-size:24px;font-weight:900;border-radius:5px;padding:2px 7px;min-width:22px;text-align:center}
+.period{margin-top:6px;font-weight:700;font-size:12px;color:#78350f}
+.panel{background:#141414;border-radius:16px;padding:12px;margin:10px 0;border:1px solid #262626}
+.colours{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cbtn{border:0;border-radius:10px 20px 10px 20px;padding:14px 4px;color:#fff;font-size:17px;font-weight:900;cursor:pointer;box-shadow:inset 0 -4px rgba(0,0,0,.3)}
+.cbtn:disabled{opacity:.4;cursor:not-allowed}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 2px}
+.nbtn{aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.2);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.nbtn:disabled{opacity:.4}
+.nbtn.red{background:radial-gradient(circle at 35% 30%,#fecaca,#dc2626)}
+.nbtn.green{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a)}
+.nbtn.violet{background:radial-gradient(circle at 35% 30%,#ddd6fe,#7c3aed)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:0;border-radius:8px;background:#262626;color:#d1d5db;padding:9px 12px;font-weight:900;cursor:pointer;font-size:13px}
+.chip.on{background:#16a34a;color:#fff}
+.chip.rand{background:transparent;border:1px solid #ef4444;color:#ef4444}
+.bigsmall{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+.bigsmall button{border:0;padding:15px;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+.bigsmall button:disabled{opacity:.4}
+.big{background:#f59e0b;border-radius:999px 0 0 999px}
+.smallb{background:#3b82f6;border-radius:0 999px 999px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tab{border:0;border-radius:10px;padding:12px 4px;background:#1a1a1a;color:#9ca3af;font-weight:900;font-size:13px;cursor:pointer}
+.tab.on{background:linear-gradient(#fde68a,#d97706);color:#451a03}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 4px;text-align:center;border-bottom:1px solid #262626}
+th{color:#9ca3af;font-weight:800;font-size:12px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%}
+#status{text-align:center;font-weight:800;color:#fde68a;min-height:20px;margin:8px;font-size:13px}
+.sheetbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10;align-items:flex-end}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:auto;background:#141414;border-radius:22px 22px 0 0;overflow:hidden;border-top:2px solid #f59e0b}
+.sheethead{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;text-align:center;padding:14px;font-weight:900}
+.selpick{background:#fff;color:#111;border-radius:10px;padding:10px;margin:10px 20px;font-weight:800}
+.sheetbody{padding:14px}
+.sheetrow{display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;border:0;border-radius:8px;background:#f59e0b;font-size:20px;font-weight:900;cursor:pointer;color:#000}
+.qty input{width:80px;padding:9px;text-align:center;font-size:16px;border-radius:8px;border:0;background:#262626;color:#fff;font-weight:800}
+.actions{display:grid;grid-template-columns:1fr 2fr}
+.actions button{border:0;padding:16px;font-size:16px;font-weight:900;cursor:pointer}
+.cancel{background:#374151;color:#fff}
+.confirm{background:#f59e0b;color:#000}
+.confirm:disabled{background:#4b5563;color:#9ca3af;cursor:not-allowed}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#111827f0;color:#fff;border:2px solid #f59e0b;border-radius:14px;padding:14px 20px;font-weight:900;z-index:30;display:none;text-align:center;max-width:88%;box-shadow:0 8px 32px rgba(0,0,0,.6);white-space:pre-line}
+.bigcount{display:none;position:fixed;inset:0;z-index:15;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.4);pointer-events:none}
+.bigcount span{background:#374151f0;color:#fbbf24;font-size:140px;font-weight:900;border-radius:22px;padding:10px 32px;line-height:1}
+.offline-banner{background:#7f1d1d;color:#fff;padding:8px;text-align:center;font-weight:800;font-size:12px;border-radius:8px;margin:8px 0;display:none}
+
+/* ── BDG Style Result Popup ── */
+.resultpop{display:none;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.75);align-items:center;justify-content:center}
+.resultcard{background:linear-gradient(160deg,#ff9a44,#fc6076);border:3px solid #fff3;border-radius:24px;padding:20px 16px;text-align:center;max-width:330px;width:88%;box-shadow:0 16px 48px rgba(0,0,0,.8);position:relative}
+.resultcard.loss{background:linear-gradient(160deg,#94a3b8,#64748b)}
+.resIconBadge{width:64px;height:64px;border-radius:50%;background:#fff;margin:0 auto 10px;display:grid;place-items:center;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.2);border:3px solid #fde68a}
+.resultcard h2{margin:4px 0 12px;font-size:24px;color:#fff;font-weight:900}
+.resResults{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.rbadge{padding:5px 12px;border-radius:8px;font-weight:900;font-size:13px;color:#fff}
+.rbadge.green{background:#16a34a}.rbadge.red{background:#dc2626}.rbadge.violet{background:#7c3aed}
+.rbadge.num{background:#1e293b}.rbadge.small{background:#3b82f6}.rbadge.big{background:#f59e0b}
+.resScroll{background:#fff;color:#111;border-radius:12px;padding:12px 10px;margin:0 auto 12px;max-width:230px;box-shadow:inset 0 0 0 2px #e2e8f0}
+.resAmt{font-size:28px;font-weight:900;color:#e11d48;line-height:1.1}
+.resultcard.loss .resAmt{color:#475569}
+.resPeriod{font-size:11px;color:#64748b;margin-top:4px;font-weight:700}
+.resAuto{color:#fff;font-size:11px;margin-top:6px;opacity:.95;font-weight:700}
+.resultcard button{background:#fff;border:0;border-radius:999px;padding:8px 24px;font-weight:900;font-size:14px;cursor:pointer;color:#111;margin-top:10px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+
+/* ── My History Cards & Detail ── */
+.betcard{display:flex;align-items:center;gap:10px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.betbadge{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff;flex-shrink:0;padding:4px;text-align:center}
+.betbadge.Small{background:#2563eb}.betbadge.Big{background:#d97706}
 .betbadge.red{background:#dc2626}.betbadge.green{background:#16a34a}.betbadge.violet{background:#7c3aed}
 .betbadge.num{background:#374151}
-.betinfo{flex:1}.betperiod{font-weight:800;font-size:13px}.bettime{font-size:11px;color:#9ca3af}
-.betright{text-align:right}
+.betinfo{flex:1;min-width:0}
+.betperiod{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bettime{font-size:11px;color:#9ca3af;margin-top:2px}
+.betright{text-align:right;flex-shrink:0}
 .betstatus{font-weight:900;font-size:12px;padding:3px 8px;border-radius:6px;display:inline-block;margin-bottom:4px}
 .betstatus.win{background:#16a34a33;color:#22c55e}.betstatus.loss{background:#dc262633;color:#ef4444}.betstatus.pending{background:#f59e0b33;color:#fbbf24}
 .betamt{font-weight:900;font-size:14px}
 .betamt.win{color:#22c55e}.betamt.loss{color:#ef4444}
-/* BDG style popup */
-.resultcard.gold{background:linear-gradient(160deg,#f59e0b,#d97706,#92400e);border:4px solid #fde68a}
-.resultcard.blue{background:linear-gradient(160deg,#93c5fd,#3b82f6,#1e3a8a);border:4px solid #bfdbfe}
-.resResults{display:flex;gap:8px;justify-content:center;margin:10px 0}
-.rbadge{padding:5px 12px;border-radius:8px;font-weight:900;font-size:13px;color:#fff}
-.rbadge.green{background:#16a34a}.rbadge.red{background:#dc2626}.rbadge.violet{background:#7c3aed}
-.rbadge.num{background:#111}.rbadge.small{background:#3b82f6}.rbadge.big{background:#f59e0b}
-.resScroll{background:#fff;color:#111;border-radius:10px;padding:10px;margin:10px auto;max-width:220px;box-shadow:inset 0 0 0 2px #0002}
-.resAmt{font-size:28px;font-weight:900;color:#d97706}
-.resPeriod{font-size:11px;color:#555;margin-top:2px}
-.resAuto{color:#fff;font-size:11px;margin-top:8px;opacity:.9}
 .detailrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #262626;font-size:13px}
 .detailrow b{color:#9ca3af;font-weight:600}
 </style>
@@ -36,16 +115,18 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <button class="icon" id="sound">🔇</button>
+    <button class="icon" id="sound" title="Sound">🔇</button>
     <div class="logo">RTF GAME</div>
     <button class="icon" id="help">❓</button>
   </div>
-  <div class="offline-banner" id="offlineBanner">⚠️ Network issue</div>
+  <div class="offline-banner" id="offlineBanner">⚠️ Network issue — retrying...</div>
+  
   <div class="wallet" id="walletBox">
     <div class="amt" id="bal">—</div>
     <div class="lbl">💰 Total Balance</div>
     <div class="sub" id="walletDetail"></div>
   </div>
+
   <div class="modes" id="modes"></div>
   <div class="ticket">
     <div>
@@ -59,7 +140,7 @@
       <div class="period" id="period"></div>
     </div>
   </div>
-  <div id="status">Colour, number या Big/Small चुनो</div>
+  <div id="status">Colour, number ya Big/Small chuno</div>
   <div class="panel">
     <div class="colours">
       <button class="cbtn green" data-pick="green">Green</button>
@@ -86,22 +167,21 @@
 <div class="toast" id="toast"></div>
 <div class="bigcount" id="bigcount"><span id="bc1">0</span><span id="bc2">5</span></div>
 
-<!-- Result Popup (BDG style) -->
+<!-- BDG Style Result Popup -->
 <div class="resultpop" id="resultpop">
   <div class="resultcard" id="resultCard">
-    <div id="resEmoji" style="font-size:48px">🚀</div>
+    <div class="resIconBadge" id="resEmoji">🚀</div>
     <h2 id="resTitle">Congratulations</h2>
     <div class="resResults" id="resResults"></div>
     <div class="resScroll">
       <div class="resAmt" id="resAmt">₹1.92</div>
       <div class="resPeriod" id="resPeriod"></div>
     </div>
-    <div class="resAuto">✓ 3 seconds auto close</div>
-    <button id="resOk" style="background:#fff;border:0;border-radius:999px;padding:10px 24px;font-weight:900;margin-top:8px;cursor:pointer">OK</button>
+    <div class="resAuto" id="resAuto">✓ 3 seconds auto close</div>
+    <button id="resOk">✕</button>
   </div>
 </div>
 
-<!-- Sheet -->
 <div class="sheetbg" id="sheetbg">
   <div class="sheet">
     <div class="sheethead">
@@ -124,16 +204,31 @@
 const TG = window.Telegram?.WebApp;
 const INIT_DATA = TG?.initData || '';
 const USER = TG?.initDataUnsafe?.user || null;
+
 if (TG) { try { TG.ready(); TG.expand(); } catch(e) {} }
 
-let mode = 30, curRound = null, endsAt = 0, pick = null, base = 1, qty = 1, mult = 1, quickMult = 1;
-let myBets = [], soundOn = false, audioCtx = null, lastTick = -1, activeTab = 'game';
-let lastHistory = [], balance = { bonus: 0, winning: 0, total: 0 }, betInFlight = false, syncing = false;
+let mode = 30;
+let curRound = null;
+let endsAt = 0;
+let pick = null;
+let base = 1; // ✅ Min bet ₹1
+let qty = 1;
+let mult = 1;
+let quickMult = 1;
+let myBets = [];
+let soundOn = false;
+let audioCtx = null;
+let lastTick = -1;
+let activeTab = 'game';
+let lastHistory = [];
+let balance = { bonus: 0, winning: 0, total: 0 };
+let betInFlight = false;
+let syncing = false;
 
 const $ = id => document.getElementById(id);
 const colourOf = n => (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
 
-// ── Device Fingerprint + Silent Verify ──
+// ── Silent Device Verification (Background) ──
 async function getFingerprint() {
   try {
     const parts = [
@@ -148,84 +243,166 @@ async function getFingerprint() {
       const ctx = c.getContext('2d'); ctx.textBaseline = 'top'; ctx.font = '14px Arial';
       ctx.fillStyle = '#f60'; ctx.fillRect(125, 1, 62, 20);
       ctx.fillStyle = '#069'; ctx.fillText('RTF-Game-Device', 2, 15);
-      ctx.fillStyle = 'rgba(102,204,0,0.7)'; ctx.fillText('RTF-Game-Device', 4, 17);
       parts.push(c.toDataURL());
     } catch(e) {}
     try {
       const c = document.createElement('canvas');
       const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
-      if (gl) { const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-        if (dbg) { parts.push(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || ''); parts.push(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || ''); }
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          parts.push(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+          parts.push(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || '');
+        }
       }
     } catch(e) {}
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|')));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  } catch(e) { return 'fallback_' + (USER?.id || 'unknown'); }
+  } catch(e) {
+    return 'fallback_' + (USER?.id || 'unknown');
+  }
 }
+
 (async function silentDeviceVerify() {
   try {
     if (!INIT_DATA) return;
     const fp = await getFingerprint();
     await fetch('/api/device-verify', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ initData: INIT_DATA, fingerprint: fp })
     });
   } catch(e) {}
 })();
 
-// ── Sound / Toast / Build ──
+// ── Sound ──
 document.addEventListener('pointerdown', () => {
-  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); soundOn = true; $('sound').textContent = '🔊'; } catch(e) {} }
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      soundOn = true;
+      $('sound').textContent = '🔊';
+    } catch(e) {}
+  }
   if (audioCtx) audioCtx.resume();
 }, { once: true });
-$('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? '🔊' : '🔇'; if (audioCtx) audioCtx.resume(); };
+
+$('sound').onclick = () => {
+  soundOn = !soundOn;
+  $('sound').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn && !audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  if (audioCtx) audioCtx.resume();
+};
+
 function tick() {
   if (!soundOn || !audioCtx) return;
-  const t = audioCtx.currentTime; const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = 'sine'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
-  g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-  o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.22);
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(220, t);
+  o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t); o.stop(t + 0.22);
 }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._tm); t._tm = setTimeout(() => t.style.display = 'none', 2200); }
 
-// Modes
+// ── Toast ──
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.style.display = 'none', 2400);
+}
+
+// ── Build modes ──
 [30, 60, 180, 300].forEach(m => {
-  const b = document.createElement('button'); b.className = 'mode' + (m === mode ? ' on' : '');
+  const b = document.createElement('button');
+  b.className = 'mode' + (m === mode ? ' on' : '');
   b.innerHTML = `<span>◷</span>${m < 60 ? m + 's' : (m/60) + 'min'}`;
-  b.onclick = () => { mode = m; curRound = null; document.querySelectorAll('.mode').forEach(x => x.classList.remove('on')); b.classList.add('on'); sync(); };
+  b.onclick = () => {
+    mode = m;
+    curRound = null;
+    document.querySelectorAll('.mode').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    sync();
+  };
   $('modes').appendChild(b);
 });
-// Numbers
-for (let i = 0; i < 10; i++) { const b = document.createElement('button'); b.className = 'nbtn ' + colourOf(i); b.textContent = i; b.dataset.pick = String(i); $('nums').appendChild(b); }
-// Quick mults
+
+// ── Build numbers ──
+for (let i = 0; i < 10; i++) {
+  const b = document.createElement('button');
+  b.className = 'nbtn ' + colourOf(i);
+  b.textContent = i;
+  b.dataset.pick = String(i);
+  $('nums').appendChild(b);
+}
+
+// ── Build multipliers ──
 [1, 5, 10, 20, 50, 100].forEach(m => {
-  const b = document.createElement('button'); b.className = 'chip' + (m === 1 ? ' on' : ''); b.textContent = 'X' + m;
-  b.onclick = () => { quickMult = m; [...$('mults').children].forEach(x => x.classList.toggle('on', x === b)); };
+  const b = document.createElement('button');
+  b.className = 'chip' + (m === 1 ? ' on' : '');
+  b.textContent = 'X' + m;
+  b.onclick = () => {
+    quickMult = m;
+    [...$('mults').children].forEach(x => x.classList.toggle('on', x === b));
+  };
   $('mults').appendChild(b);
-  const c = document.createElement('button'); c.className = 'chip' + (m === 1 ? ' on' : ''); c.textContent = 'X' + m;
-  c.onclick = () => { mult = m; [...$('sheetMults').children].forEach(x => x.classList.toggle('on', x === c)); updateTotal(); };
+
+  const c = document.createElement('button');
+  c.className = 'chip' + (m === 1 ? ' on' : '');
+  c.textContent = 'X' + m;
+  c.onclick = () => {
+    mult = m;
+    [...$('sheetMults').children].forEach(x => x.classList.toggle('on', x === c));
+    updateTotal();
+  };
   $('sheetMults').appendChild(c);
 });
-// ✅ Min bet ₹1
+
+// ── Build base amounts (✅ ₹1 se start) ──
 [1, 5, 10, 50, 100].forEach(v => {
-  const b = document.createElement('button'); b.className = 'chip' + (v === 1 ? ' on' : ''); b.textContent = '₹' + v;
-  b.onclick = () => { base = v; [...$('baseChips').children].forEach(x => x.classList.toggle('on', x === b)); updateTotal(); };
+  const b = document.createElement('button');
+  b.className = 'chip' + (v === 1 ? ' on' : '');
+  b.textContent = '₹' + v;
+  b.onclick = () => {
+    base = v;
+    [...$('baseChips').children].forEach(x => x.classList.toggle('on', x === b));
+    updateTotal();
+  };
   $('baseChips').appendChild(b);
 });
+
 function total() { return base * qty * mult; }
 function updateTotal() { $('confirm').textContent = 'Pay ₹' + total().toLocaleString('en-IN'); }
 
+// ── Open sheet ──
 function openSheet(p) {
   if (!endsAt) { sync(); return; }
-  if (Math.ceil((endsAt - Date.now()) / 1000) <= 5) { toast('⏰ Last 5 second me bet nahi'); return; }
-  pick = p; qty = 1; $('qty').value = 1; mult = quickMult;
+  if (Math.ceil((endsAt - Date.now()) / 1000) <= 5) {
+    toast('⏰ Last 5 second me bet nahi lag sakta');
+    return;
+  }
+  pick = p;
+  qty = 1;
+  $('qty').value = 1;
+  mult = quickMult;
   [...$('sheetMults').children].forEach((x, i) => x.classList.toggle('on', [1,5,10,20,50,100][i] === mult));
   $('sheetMode').textContent = 'Mode ' + (mode < 60 ? mode + 's' : (mode/60) + 'min');
   const pickLabel = /^[0-9]$/.test(p) ? 'Number ' + p : (p === 'Big' || p === 'Small') ? p : p.charAt(0).toUpperCase() + p.slice(1);
   $('selPick').textContent = 'Select ' + pickLabel;
-  updateTotal(); $('sheetbg').style.display = 'flex';
+  updateTotal();
+  $('sheetbg').style.display = 'flex';
 }
-document.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => openSheet(b.dataset.pick); });
+
+document.querySelectorAll('[data-pick]').forEach(b => {
+  b.onclick = () => openSheet(b.dataset.pick);
+});
+
 $('random').onclick = () => openSheet(String(Math.floor(Math.random() * 10)));
 $('cancel').onclick = () => $('sheetbg').style.display = 'none';
 $('minus').onclick = () => { qty = Math.max(1, qty - 1); $('qty').value = qty; updateTotal(); };
@@ -233,111 +410,219 @@ $('plus').onclick = () => { qty++; $('qty').value = qty; updateTotal(); };
 $('qty').oninput = () => { qty = Math.max(1, Math.floor(Number($('qty').value) || 1)); updateTotal(); };
 $('resOk').onclick = () => $('resultpop').style.display = 'none';
 
-// Bet
+// ── Place bet ──
 $('confirm').onclick = async () => {
   if (betInFlight) return;
   const left = Math.ceil((endsAt - Date.now()) / 1000);
-  if (left <= 5) { $('sheetbg').style.display = 'none'; toast('⏰ Last 5 sec'); return; }
+  if (left <= 5) {
+    $('sheetbg').style.display = 'none';
+    toast('⏰ Last 5 second me bet nahi lag sakta');
+    return;
+  }
   const amt = total();
-  if (amt > (balance.total || 0)) { toast('❌ Balance kam'); return; }
+  if (amt > (balance.total || 0)) {
+    toast('❌ Balance kam hai');
+    return;
+  }
+
   let choice_type = 'number';
   if (pick === 'Big' || pick === 'Small') choice_type = 'bigsmall';
   else if (pick === 'red' || pick === 'green' || pick === 'violet') choice_type = 'colour';
-  betInFlight = true; $('confirm').disabled = true; $('confirm').textContent = 'Placing...';
+
+  betInFlight = true;
+  $('confirm').disabled = true;
+  $('confirm').textContent = 'Placing...';
+
   try {
     const r = await fetch('/api/bet', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: INIT_DATA, mode, round: curRound, choice: pick, choice_type, amount: amt })
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        initData: INIT_DATA,
+        mode: mode,
+        round: curRound,
+        choice: pick,
+        choice_type: choice_type,
+        amount: amt
+      })
     }).then(res => res.json());
+
     if (r.ok) {
-      balance = r.balance; updateBalanceUI();
+      balance = r.balance;
+      updateBalanceUI();
       $('sheetbg').style.display = 'none';
-      $('status').textContent = `✅ Bet: ${pick} — ₹${amt}. Result wait...`;
-      toast('✅ Bet placed');
+      $('status').textContent = `✅ Bet placed: ${pick} — ₹${amt.toLocaleString('en-IN')}. Result ka wait karo...`;
+      toast('✅ Bet placed!\n' + pick + ' • ₹' + amt.toLocaleString('en-IN'));
       loadMyBets();
     } else {
-      const errMap = { 'insufficient_balance': '❌ Balance kam', 'already_bet': '❌ Already bet', 'too_late': '⏰ Time', 'wrong_round': '⏰ Round change', 'invalid_auth': '❌ Auth', 'banned': '🚫 Banned' };
-      toast(errMap[r.error] || '❌ Bet fail');
+      const errMap = {
+        'insufficient_balance': '❌ Balance kam hai',
+        'already_bet': '❌ Is round me already bet hai',
+        'too_late': '⏰ Time khatam',
+        'wrong_round': '⏰ Round change ho gaya — retry karo',
+        'invalid_auth': '❌ Auth fail — mini-app reopen karo',
+        'banned': '🚫 Aapko ban kiya gaya hai'
+      };
+      toast(errMap[r.error] || '❌ Bet nahi lag payi');
       if (r.error === 'wrong_round') sync();
     }
-  } catch(e) { toast('❌ Network'); }
-  finally { betInFlight = false; $('confirm').disabled = false; updateTotal(); }
+  } catch (e) {
+    toast('❌ Network error — retry karo');
+  } finally {
+    betInFlight = false;
+    $('confirm').disabled = false;
+    updateTotal();
+  }
 };
 
-$('how').onclick = () => toast('Big/Small 2x • Red/Green 2x • Violet 4.5x • Number 9x\n4% tax • Last 5s no bet');
-$('help').onclick = () => toast('Support: @RTFGAMMING');
+// ── How to play ──
+$('how').onclick = () => toast(
+  'Colour Prediction Game\n' +
+  '• Big/Small — 1.92x\n' +
+  '• Red/Green — 1.92x\n' +
+  '• Violet — 4.32x\n' +
+  '• Exact Number — 8.64x\n' +
+  '• Tax: 4% (Bet ₹1 → ₹0.96)\n' +
+  '• Last 5 sec me bet nahi.\n' +
+  '• Deduction: Bonus → Winning'
+);
 
+$('help').onclick = () => toast('RTF Colour Prediction\nSupport: @RTFGAMMING\nChannel: @RTFGAMINGHACK0');
+
+// ── Balance UI (✅ सिर्फ Total + Winning + Bonus) ──
 function updateBalanceUI() {
   const total = (balance.bonus || 0) + (balance.winning || 0);
   $('bal').textContent = '₹' + total.toLocaleString('en-IN');
-  $('walletDetail').innerHTML = `<span style="color:#22c55e">💸 ₹${balance.winning || 0}</span> • <span style="color:#fbbf24">🎁 ₹${balance.bonus || 0}</span>`;
+  $('walletDetail').innerHTML = `
+    <span style="color:#22c55e">💸 Winning: ₹${(balance.winning || 0).toLocaleString('en-IN')}</span>
+    <span>•</span>
+    <span style="color:#fbbf24">🎁 Bonus: ₹${(balance.bonus || 0).toLocaleString('en-IN')}</span>
+  `;
 }
-$('walletBox').onclick = () => toast(`💸 Winning (Withdrawable): ₹${balance.winning || 0}\n🎁 Bonus: ₹${balance.bonus || 0}\n💰 Total: ₹${(balance.bonus||0)+(balance.winning||0)}`);
 
+$('walletBox').onclick = () => {
+  toast(`💸 Winning (Withdrawable): ₹${balance.winning || 0}\n🎁 Bonus: ₹${balance.bonus || 0}\n💰 Total: ₹${(balance.bonus||0)+(balance.winning||0)}`);
+};
+
+// ── Sync state ──
 async function sync() {
-  if (syncing) return; syncing = true;
+  if (syncing) return;
+  syncing = true;
   try {
-    const d = await fetch('/api/state?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
-    if (d.error) { if (d.error === 'invalid_auth') $('status').textContent = '❌ Auth fail'; return; }
+    const d = await fetch('/api/state?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA))
+      .then(r => r.json());
+
+    if (d.error) {
+      if (d.error === 'invalid_auth') {
+        $('status').textContent = '❌ Auth fail — mini-app reopen karo';
+      }
+      return;
+    }
+
     const changed = curRound !== null && d.round !== curRound;
-    curRound = d.round; endsAt = d.endsAt;
-    balance = d.balance; updateBalanceUI();
+    curRound = d.round;
+    endsAt = d.endsAt;
+
+    balance = d.balance;
+    updateBalanceUI();
+
     $('modeName').textContent = 'Mode ' + (mode < 60 ? mode + 's' : (mode/60) + 'min');
-    $('period').textContent = 'Period #' + String(d.period).slice(-8);
-    $('last5').innerHTML = d.history.slice(0, 5).map(r => `<div class="ball ${r.colour}">${r.number}</div>`).join('');
+    $('period').textContent = 'Period #' + d.period;
+    $('last5').innerHTML = d.history.slice(0, 5).map(r =>
+      `<div class="ball ${r.colour}">${r.number}</div>`
+    ).join('');
+
     lastHistory = d.history;
     if (activeTab === 'game') renderGameHistory();
-    if (changed) settleMyBets();
-  } catch(e) { $('offlineBanner').style.display = 'block'; setTimeout(() => $('offlineBanner').style.display = 'none', 3000); }
-  finally { syncing = false; }
+
+    if (changed) {
+      settleMyBets();
+    }
+  } catch (e) {
+    $('offlineBanner').style.display = 'block';
+    setTimeout(() => $('offlineBanner').style.display = 'none', 3000);
+  } finally {
+    syncing = false;
+  }
 }
 
+// ── Settle my pending bets ──
 async function settleMyBets() {
   for (const b of myBets.filter(x => x.result === 'pending' && x.mode === mode && x.round < curRound)) {
     try {
       const r = await fetch(`/api/result?mode=${b.mode}&round=${b.round}`).then(res => res.json());
       if (r.error) continue;
-      let win = false, mult = 1;
-      if (b.choice_type === 'bigsmall') { win = b.choice === r.bigSmall; mult = 1.92; }
-      else if (b.choice_type === 'colour') { win = b.choice === r.colour; mult = b.choice === 'violet' ? 4.32 : 1.92; }
-      else if (b.choice_type === 'number') { win = String(b.choice) === String(r.number); mult = 8.64; }
+
+      let win = false;
+      let m = 1;
+      if (b.choice_type === 'bigsmall') {
+        win = b.choice === r.bigSmall;
+        m = 1.92;
+      } else if (b.choice_type === 'colour') {
+        win = b.choice === r.colour;
+        m = b.choice === 'violet' ? 4.32 : 1.92;
+      } else if (b.choice_type === 'number') {
+        win = String(b.choice) === String(r.number);
+        m = 8.64;
+      }
+
       const baseAmt = b.amount_after_tax || b.amount;
-      const prize = win ? Math.round(baseAmt * mult * 100) / 100 : 0;
+      const prize = win ? Math.round(baseAmt * m * 100) / 100 : 0;
+
+      // Popup BDG style
       showResultPopup(win, r, prize, b.amount);
-    } catch(e) {}
+
+      $('status').innerHTML = win
+        ? `🏆 Jeet gaye! Result ${r.number} ${r.colour} ${r.bigSmall}. +₹${prize}`
+        : `Better luck next time. Result ${r.number} ${r.colour} ${r.bigSmall}.`;
+    } catch (e) {}
   }
   loadMyBets();
 }
 
 function showResultPopup(win, r, prize, betAmt) {
   const card = $('resultCard');
-  card.className = 'resultcard ' + (win ? 'gold' : 'blue');
-  $('resEmoji').textContent = win ? '🚀' : '🚀';
+  card.className = 'resultcard' + (win ? '' : ' loss');
+  $('resEmoji').textContent = '🚀';
   $('resTitle').textContent = win ? 'Congratulations' : 'Sorry';
-  $('resTitle').style.color = '#fff';
   $('resResults').innerHTML = `
     <span class="rbadge ${r.colour}">${r.colour.charAt(0).toUpperCase()+r.colour.slice(1)}</span>
     <span class="rbadge num">${r.number}</span>
-    <span class="rbadge ${r.bigSmall.toLowerCase() === 'big' ? 'big' : 'small'}">${r.bigSmall}</span>`;
+    <span class="rbadge ${r.bigSmall.toLowerCase() === 'big' ? 'big' : 'small'}">${r.bigSmall}</span>
+  `;
   $('resAmt').textContent = win ? '₹' + prize : 'Lose';
-  $('resAmt').style.color = win ? '#d97706' : '#6b7280';
   $('resPeriod').textContent = `Period: ${r.period}`;
-  $('resAuto').textContent = win ? `Bonus ₹${prize}` : `-₹${betAmt}`;
+  $('resAuto').textContent = win ? `Bonus ₹${prize} • 3 seconds auto close` : `Lose ₹${betAmt} • 3 seconds auto close`;
   $('resultpop').style.display = 'flex';
-  setTimeout(() => $('resultpop').style.display = 'none', 3000);
+  clearTimeout(window._popTm);
+  window._popTm = setTimeout(() => $('resultpop').style.display = 'none', 3000);
 }
 
+// ── Render history tables ──
 function renderGameHistory() {
   $('histBox').innerHTML = '<table><tr><th>Period</th><th>Number</th><th>Big/Small</th><th>Colour</th></tr>' +
-    lastHistory.map(r => `<tr><td>${String(r.period).slice(-6)}</td><td style="font-size:22px;font-weight:900;color:${r.colour==='red'?'#ef4444':r.colour==='green'?'#22c55e':'#a78bfa'}">${r.number}</td><td>${r.bigSmall}</td><td><span class="dot" style="background:${r.colour==='red'?'#ef4444':r.colour==='green'?'#22c55e':'#8b5cf6'}"></span></td></tr>`).join('') + '</table>';
+    lastHistory.map(r =>
+      `<tr>
+        <td>${String(r.period).slice(-6)}</td>
+        <td style="font-size:22px;font-weight:900;color:${r.colour==='red'?'#ef4444':r.colour==='green'?'#22c55e':'#a78bfa'}">${r.number}</td>
+        <td>${r.bigSmall}</td>
+        <td><span class="dot" style="background:${r.colour==='red'?'#ef4444':r.colour==='green'?'#22c55e':'#8b5cf6'}"></span></td>
+      </tr>`
+    ).join('') + '</table>';
 }
 
 async function loadMyBets() {
-  try { const d = await fetch('/api/my-bets?initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json()); if (d.bets) myBets = d.bets; } catch(e) {}
+  try {
+    const d = await fetch('/api/my-bets?initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
+    if (d.bets) myBets = d.bets;
+  } catch(e) {}
 }
 
 function renderMyHistory() {
-  if (!myBets.length) { $('histBox').innerHTML = '<div style="padding:20px;color:#9ca3af;text-align:center">कोई bet नहीं</div>'; return; }
+  if (!myBets.length) {
+    $('histBox').innerHTML = '<div style="padding:20px;color:#9ca3af;text-align:center">Abhi koi bet history nahi hai</div>';
+    return;
+  }
   $('histBox').innerHTML = myBets.slice(0, 20).map(b => `
     <div class="betcard" onclick="showBetDetail('${b._id}')">
       <div class="betbadge ${b.choice}">${b.choice}</div>
@@ -349,14 +634,16 @@ function renderMyHistory() {
         <div class="betstatus ${b.result}">${b.result === 'win' ? 'Win' : b.result === 'loss' ? 'Lose' : 'Pending'}</div>
         <div class="betamt ${b.result}">${b.payout > 0 ? '+₹' + b.payout : '-₹' + b.amount}</div>
       </div>
-    </div>`).join('');
+    </div>
+  `).join('');
 }
 
 function showBetDetail(id) {
-  const b = myBets.find(x => x._id === id); if (!b) return;
+  const b = myBets.find(x => x._id === id);
+  if (!b) return;
   $('histBox').innerHTML = `
-    <button onclick="renderMyHistory()" style="margin-bottom:10px;background:#374151;color:#fff;border:0;padding:8px 16px;border-radius:8px;cursor:pointer">← Back</button>
-    <div style="padding:10px">
+    <button onclick="renderMyHistory()" style="margin-bottom:10px;background:#374151;color:#fff;border:0;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:800">← Back</button>
+    <div style="padding:6px">
       <div class="detailrow"><b>Order number</b><span>${b.order_no || '—'}</span></div>
       <div class="detailrow"><b>Period</b><span>${b.round}</span></div>
       <div class="detailrow"><b>Purchase amount</b><span>₹${b.amount}</span></div>
@@ -366,27 +653,54 @@ function showBetDetail(id) {
       <div class="detailrow"><b>Result</b><span>${b.result === 'pending' ? '—' : (b.result === 'win' ? 'Win' : 'Loss')}</span></div>
       <div class="detailrow"><b>Select</b><span>${b.choice}</span></div>
       <div class="detailrow"><b>Status</b><span>${b.result === 'pending' ? 'Pending' : 'Settled'}</span></div>
-      <div class="detailrow"><b>Win/lose</b><span style="color:${b.result==='win'?'#22c55e':'#ef4444'}">${b.payout > 0 ? '+₹' + b.payout : '-₹' + b.amount}</span></div>
+      <div class="detailrow"><b>Win/lose</b><span style="color:${b.result==='win'?'#22c55e':'#ef4444'};font-weight:900">${b.payout > 0 ? '+₹' + b.payout : '-₹' + b.amount}</span></div>
       <div class="detailrow"><b>Order time</b><span>${new Date(b.created_at).toLocaleString()}</span></div>
-    </div>`;
+    </div>
+  `;
 }
 
-$('gameTab').onclick = () => { activeTab = 'game'; document.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); $('gameTab').classList.add('on'); renderGameHistory(); };
-$('myTab').onclick = () => { activeTab = 'my'; document.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); $('myTab').classList.add('on'); loadMyBets().then(renderMyHistory); };
+// ── Tabs ──
+$('gameTab').onclick = () => {
+  activeTab = 'game';
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  $('gameTab').classList.add('on');
+  renderGameHistory();
+};
+$('myTab').onclick = () => {
+  activeTab = 'my';
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  $('myTab').classList.add('on');
+  loadMyBets().then(renderMyHistory);
+};
 
+// ── Timer display ──
 setInterval(() => {
   const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-  const mm = String(Math.floor(left / 60)).padStart(2, '0'); const ss = String(left % 60).padStart(2, '0');
-  $('digits').innerHTML = (mm + ':' + ss).split('').map(c => c === ':' ? '<b style="font-size:20px">:</b>' : `<span class="digit">${c}</span>`).join('');
+  const mm = String(Math.floor(left / 60)).padStart(2, '0');
+  const ss = String(left % 60).padStart(2, '0');
+  $('digits').innerHTML = (mm + ':' + ss).split('').map(c =>
+    c === ':' ? '<b style="font-size:20px">:</b>' : `<span class="digit">${c}</span>`
+  ).join('');
+
   const bc = $('bigcount');
-  if (left <= 5 && left > 0) { bc.style.display = 'flex'; $('bc1').textContent = '0'; $('bc2').textContent = left; } else bc.style.display = 'none';
-  if (left !== lastTick) { lastTick = left; if (left <= 5 && left > 0) tick(); }
+  if (left <= 5 && left > 0) {
+    bc.style.display = 'flex';
+    $('bc1').textContent = '0';
+    $('bc2').textContent = left;
+  } else {
+    bc.style.display = 'none';
+  }
+  if (left !== lastTick) {
+    lastTick = left;
+    if (left <= 5 && left > 0) tick();
+  }
   if (left <= 0 && !syncing) sync();
 }, 200);
 
+// ── Start ──
 sync();
-setInterval(sync, 5000);       // 3s → 5s
-setInterval(loadMyBets, 15000); // 10s → 15s
+setInterval(sync, 5000);
+setInterval(loadMyBets, 15000);
 </script>
 </body>
 </html>
