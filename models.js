@@ -1,34 +1,34 @@
 const mongoose = require('mongoose');
 
-// ── User Schema ──
+// ── User ──
 const userSchema = new mongoose.Schema({
   uid: { type: String, required: true, unique: true, index: true },
   name: { type: String, default: 'Unknown' },
   username: { type: String, default: null },
-  phone: { type: String, default: null },
-  deposit: { type: Number, default: 0 },
-  bonus: { type: Number, default: 0 },
-  winning: { type: Number, default: 0 },
-  referral: { type: Number, default: 0 },
-  referral_count: { type: Number, default: 0 },
+  bonus: { type: Number, default: 0 },       // deposit + daily + referral
+  winning: { type: Number, default: 0 },     // withdrawable
+  total_deposit_ever: { type: Number, default: 0 },
   last_bonus: { type: String, default: '0' },
   referred_by: { type: String, default: null },
+  device_verified: { type: Boolean, default: false },
+  device_hash: { type: String, default: null },
+  device_verified_at: { type: Date, default: null },
   banned: { type: Boolean, default: false },
-  last_active_round: { type: Number, default: 0 },
   created_at: { type: Date, default: Date.now }
 });
 userSchema.index({ username: 1 });
 
-// ── Bet Schema ──
+// ── Bet ──
 const betSchema = new mongoose.Schema({
   uid: { type: String, required: true, index: true },
   round: { type: Number, required: true },
-  mode: { type: Number, default: 30, index: true },       // 30 / 60 / 180 / 300
-  choice: { type: String, required: true },                // 'Big' | 'Small' | 'red' | 'green' | 'violet' | '0'..'9'
-  choice_type: { type: String, required: true },           // 'bigsmall' | 'colour' | 'number'
+  mode: { type: Number, default: 30, index: true },
+  choice: { type: String, required: true },
+  choice_type: { type: String, required: true },
   amount: { type: Number, required: true },
+  amount_after_tax: { type: Number, default: 0 },
+  tax: { type: Number, default: 0 },
   stake_from: {
-    deposit: { type: Number, default: 0 },
     bonus: { type: Number, default: 0 },
     winning: { type: Number, default: 0 }
   },
@@ -36,19 +36,49 @@ const betSchema = new mongoose.Schema({
   payout: { type: Number, default: 0 },
   source: { type: String, enum: ['telegram', 'webapp'], default: 'webapp' },
   settled: { type: Boolean, default: false, index: true },
+  order_no: { type: String, default: null },
   created_at: { type: Date, default: Date.now }
 });
 betSchema.index({ mode: 1, round: 1 });
 betSchema.index({ uid: 1, created_at: -1 });
 betSchema.index({ settled: 1, mode: 1, round: 1 });
 
-// ── Settings Schema ──
+// ── Device ──
+const deviceSchema = new mongoose.Schema({
+  device_hash: { type: String, required: true, index: true },
+  uid: { type: String, required: true, index: true },
+  first_seen: { type: Date, default: Date.now },
+  last_seen: { type: Date, default: Date.now },
+  ip: { type: String, default: null },
+  user_agent: { type: String, default: null }
+});
+deviceSchema.index({ device_hash: 1, uid: 1 }, { unique: true });
+
+// ── Referral ──
+const referralSchema = new mongoose.Schema({
+  referrer_uid: { type: String, required: true, index: true },
+  referred_uid: { type: String, required: true, unique: true },
+  status: {
+    type: String,
+    enum: ['pending', 'verified', 'failed_device', 'failed_join'],
+    default: 'pending'
+  },
+  instant_bonus_given: { type: Boolean, default: false },
+  milestone_bonus_given: { type: Boolean, default: false },
+  milestone_deposit: { type: Number, default: 0 },
+  device_hash: { type: String, default: null },
+  created_at: { type: Date, default: Date.now },
+  verified_at: { type: Date, default: null }
+});
+referralSchema.index({ referrer_uid: 1, status: 1 });
+
+// ── Settings ──
 const settingsSchema = new mongoose.Schema({
   key: { type: String, required: true, unique: true },
   value: { type: mongoose.Schema.Types.Mixed, default: null }
 });
 
-// ── Transaction Schema ──
+// ── Transaction ──
 const transactionSchema = new mongoose.Schema({
   uid: { type: String, required: true, index: true },
   type: { type: String, enum: ['deposit', 'withdrawal', 'bet_win', 'bet_loss', 'bonus', 'referral'], required: true },
@@ -57,14 +87,14 @@ const transactionSchema = new mongoose.Schema({
   upi_id: { type: String, default: null },
   screenshot_file_id: { type: String, default: null },
   admin_note: { type: String, default: null },
-  forward_channel: { type: String, default: null },
   created_at: { type: Date, default: Date.now }
 });
-transactionSchema.index({ created_at: 1 });
 
-const User = mongoose.model('User', userSchema);
-const Bet = mongoose.model('Bet', betSchema);
-const Settings = mongoose.model('Settings', settingsSchema);
-const Transaction = mongoose.model('Transaction', transactionSchema);
-
-module.exports = { User, Bet, Settings, Transaction };
+module.exports = {
+  User: mongoose.model('User', userSchema),
+  Bet: mongoose.model('Bet', betSchema),
+  Device: mongoose.model('Device', deviceSchema),
+  Referral: mongoose.model('Referral', referralSchema),
+  Settings: mongoose.model('Settings', settingsSchema),
+  Transaction: mongoose.model('Transaction', transactionSchema)
+};
