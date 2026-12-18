@@ -4,6 +4,7 @@
 require('dotenv').config();
 const crypto = require('crypto');
 const express = require('express');
+const path = require('path');
 const TelegramBot = require('node-telegram-bot-api');
 const { connectDB, getSetting, setSetting, getUser, getBalance } = require('./db');
 const { User, Bet, Device, Referral, Settings, Transaction } = require('./models');
@@ -50,9 +51,15 @@ function validateInitData(initData) {
 // ── Express ──
 const app = express();
 app.use(express.json({ limit: '256kb' }));
-app.use(express.static('public', { maxAge: '1h' }));
 
-app.get('/', (_, res) => res.json({ status: 'ok', role: ROLE, bot: 'RTF Gaming', modes: ROUND_MODES }));
+// ✅ Static files बिना कैश के (ताकि नया UI तुरंत लोड हो)
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: 0, etag: false }));
+
+// ✅ Home page पर सीधे Mini-App (index.html) खोले
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 app.get('/health', (_, res) => res.json({ status: 'ok', role: ROLE }));
 
 // ── Helpers ──
@@ -299,7 +306,7 @@ async function computeResultForRound(mode, round) {
   let finalResult = autoResult;
 
   if (forceMode) {
-    const bets = await Bet.find({ mode, round }).lean(); // सभी bets (settled भी)
+    const bets = await Bet.find({ mode, round }).lean();
     if (bets.length) {
       let bigT = 0, smallT = 0, redT = 0, greenT = 0, violetT = 0;
       for (const b of bets) {
@@ -495,7 +502,6 @@ if (IS_PRIMARY) {
 
     await getUser(uid, from);
 
-    // Referral record create (pending — device verify पर success)
     if (isNew && ref && ref !== uid) {
       const existingRef = await Referral.findOne({ referred_uid: uid });
       if (!existingRef) {
@@ -582,7 +588,6 @@ if (IS_PRIMARY) {
 
     if (txt === '❓ Help') return sendMsg(chatId, `📖 HELP\n🎮 Play — Mini-app\n💰 Balance\n➕ Deposit\n➖ Withdraw (min ₹50)\n👥 Refer\n🎁 Daily Bonus\n\n📞 @RTFGAMMING`);
 
-    // State machine
     const us = getUS(uid);
     if (us.step === 'dep_amount') {
       const amt = parseInt(txt);
@@ -620,7 +625,6 @@ if (IS_PRIMARY) {
       return sendMsg(chatId, '⏳ Request भेज दी!');
     }
 
-    // Admin states
     if (us.step === 'set_upi' && String(from.id) === String(ADMIN_ID)) {
       await setSetting('upi_id', txt); clearUS(uid); return sendMsg(chatId, `✅ UPI: ${txt}`);
     }
@@ -673,7 +677,7 @@ if (IS_PRIMARY) {
     }
   }));
 
-  // ── Photo (deposit screenshot) ──
+  // ── Photo ──
   bot.on('photo', safe(async (msg) => {
     const uid = String(msg.from.id); const chatId = msg.chat.id; const us = getUS(uid);
     if (String(msg.from.id) === String(ADMIN_ID) && us.step === 'set_qr') {
@@ -732,7 +736,6 @@ if (IS_PRIMARY) {
       await u.save();
       if (txnId) await Transaction.findByIdAndUpdate(txnId, { status: 'approved' });
 
-      // ✅ ₹300 single-deposit milestone
       if (amt >= 300) {
         const ref = await Referral.findOne({ referred_uid: tUid, status: 'verified' });
         if (ref && !ref.milestone_bonus_given) {
@@ -775,7 +778,6 @@ if (IS_PRIMARY) {
       return bot.editMessageText('❌ Rejected, refunded', { chat_id: chatId, message_id: msgId });
     }
 
-    // Admin panel callbacks
     if (q.from.id !== ADMIN_ID) return bot.answerCallbackQuery(q.id, { text: '❌ Admin', show_alert: true });
     await bot.answerCallbackQuery(q.id);
 
