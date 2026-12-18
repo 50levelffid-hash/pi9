@@ -1,11 +1,14 @@
 services:
+  # Instance 1 — Bot + Primary
   - type: web
-    name: rtf-gaming-bot
+    name: rtf-bot-primary
     env: node
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: node index.js
     envVars:
+      - key: ROLE
+        value: primary
       - key: BOT_TOKEN
         sync: false
       - key: ADMIN_ID
@@ -19,4 +22,29 @@ services:
       - key: PORT
         value: 3000
       - key: WEBAPP_URL
+        sync: false   # Instance 2 का URL
+
+  # Instance 2 — WebApp API only
+  - type: web
+    name: rtf-webapp
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: ROLE
+        value: webapp
+      - key: BOT_TOKEN
+        sync: false   # same token (sendMessage के लिए)
+      - key: ADMIN_ID
         sync: false
+      - key: CHANNELS
+        sync: false
+      - key: DEFAULT_UPI_ID
+        sync: false
+      - key: MONGO_URL
+        sync: false   # same URL
+      - key: PORT
+        value: 3000
+      - key: WEBAPP_URL
+        sync: false   # Instance 2 का URL
