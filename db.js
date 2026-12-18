@@ -1,14 +1,13 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const { User, Settings } = require('./models');
-const { getCachedUser, clearUserCache, setCachedUser } = require('./cache');
 
 async function connectDB() {
   try {
     await mongoose.connect(process.env.MONGO_URL, {
       serverSelectionTimeoutMS: 5000,
-      maxPoolSize: 50,
-      minPoolSize: 5
+      maxPoolSize: 10,   // free Atlas safe
+      minPoolSize: 2
     });
     console.log('✅ MongoDB Connected');
     await initSettings();
@@ -38,26 +37,27 @@ async function getSetting(key) {
   const s = await Settings.findOne({ key });
   return s ? s.value : null;
 }
-
 async function setSetting(key, value) {
   await Settings.findOneAndUpdate({ key }, { value }, { upsert: true });
 }
 
+// Race-safe getUser
 async function getUser(uid, userObj = null) {
-  let user = await getCachedUser(uid);
-  if (!user) {
-    user = await User.create({
-      uid,
-      name: userObj?.first_name || 'Unknown',
-      username: userObj?.username || null
-    });
-    setCachedUser(uid, user);
-  }
-  return user;
+  return await User.findOneAndUpdate(
+    { uid },
+    {
+      $setOnInsert: {
+        uid,
+        name: userObj?.first_name || 'Unknown',
+        username: userObj?.username || null
+      }
+    },
+    { upsert: true, new: true }
+  );
 }
 
 async function getBalance(user) {
-  return (user.deposit || 0) + (user.bonus || 0) + (user.winning || 0);
+  return (user.bonus || 0) + (user.winning || 0);
 }
 
-module.exports = { connectDB, getSetting, setSetting, getUser, getBalance, clearUserCache };
+module.exports = { connectDB, getSetting, setSetting, getUser, getBalance };
