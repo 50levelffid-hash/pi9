@@ -227,6 +227,7 @@ let syncing = false;
 
 const $ = id => document.getElementById(id);
 const colourOf = n => (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
+const fmt = n => Number(n || 0).toFixed(2).replace(/\.00$/, '');
 
 // ── Silent Device Verification (Background) ──
 async function getFingerprint() {
@@ -489,19 +490,19 @@ $('how').onclick = () => toast(
 
 $('help').onclick = () => toast('RTF Colour Prediction\nSupport: @RTFGAMMING\nChannel: @RTFGAMINGHACK0');
 
-// ── Balance UI (✅ सिर्फ Total + Winning + Bonus) ──
+// ── Balance UI (✅ Fixed floating point + Winning/Bonus breakdown) ──
 function updateBalanceUI() {
   const total = (balance.bonus || 0) + (balance.winning || 0);
-  $('bal').textContent = '₹' + total.toLocaleString('en-IN');
+  $('bal').textContent = '₹' + fmt(total);
   $('walletDetail').innerHTML = `
-    <span style="color:#22c55e">💸 Winning: ₹${(balance.winning || 0).toLocaleString('en-IN')}</span>
+    <span style="color:#22c55e">💸 Winning: ₹${fmt(balance.winning)}</span>
     <span>•</span>
-    <span style="color:#fbbf24">🎁 Bonus: ₹${(balance.bonus || 0).toLocaleString('en-IN')}</span>
+    <span style="color:#fbbf24">🎁 Bonus: ₹${fmt(balance.bonus)}</span>
   `;
 }
 
 $('walletBox').onclick = () => {
-  toast(`💸 Winning (Withdrawable): ₹${balance.winning || 0}\n🎁 Bonus: ₹${balance.bonus || 0}\n💰 Total: ₹${(balance.bonus||0)+(balance.winning||0)}`);
+  toast(`💸 Winning (Withdrawable): ₹${fmt(balance.winning)}\n🎁 Bonus: ₹${fmt(balance.bonus)}\n💰 Total: ₹${fmt((balance.bonus||0)+(balance.winning||0))}`);
 };
 
 // ── Sync state ──
@@ -569,11 +570,10 @@ async function settleMyBets() {
       const baseAmt = b.amount_after_tax || b.amount;
       const prize = win ? Math.round(baseAmt * m * 100) / 100 : 0;
 
-      // Popup BDG style
       showResultPopup(win, r, prize, b.amount);
 
       $('status').innerHTML = win
-        ? `🏆 Jeet gaye! Result ${r.number} ${r.colour} ${r.bigSmall}. +₹${prize}`
+        ? `🏆 Jeet gaye! Result ${r.number} ${r.colour} ${r.bigSmall}. +₹${fmt(prize)}`
         : `Better luck next time. Result ${r.number} ${r.colour} ${r.bigSmall}.`;
     } catch (e) {}
   }
@@ -590,9 +590,9 @@ function showResultPopup(win, r, prize, betAmt) {
     <span class="rbadge num">${r.number}</span>
     <span class="rbadge ${r.bigSmall.toLowerCase() === 'big' ? 'big' : 'small'}">${r.bigSmall}</span>
   `;
-  $('resAmt').textContent = win ? '₹' + prize : 'Lose';
+  $('resAmt').textContent = win ? '₹' + fmt(prize) : 'Lose';
   $('resPeriod').textContent = `Period: ${r.period}`;
-  $('resAuto').textContent = win ? `Bonus ₹${prize} • 3 seconds auto close` : `Lose ₹${betAmt} • 3 seconds auto close`;
+  $('resAuto').textContent = win ? `Bonus ₹${fmt(prize)} • 3 seconds auto close` : `Lose ₹${fmt(betAmt)} • 3 seconds auto close`;
   $('resultpop').style.display = 'flex';
   clearTimeout(window._popTm);
   window._popTm = setTimeout(() => $('resultpop').style.display = 'none', 3000);
@@ -632,7 +632,7 @@ function renderMyHistory() {
       </div>
       <div class="betright">
         <div class="betstatus ${b.result}">${b.result === 'win' ? 'Win' : b.result === 'loss' ? 'Lose' : 'Pending'}</div>
-        <div class="betamt ${b.result}">${b.payout > 0 ? '+₹' + b.payout : '-₹' + b.amount}</div>
+        <div class="betamt ${b.result}">${b.payout > 0 ? '+₹' + fmt(b.payout) : '-₹' + fmt(b.amount)}</div>
       </div>
     </div>
   `).join('');
