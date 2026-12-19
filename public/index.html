@@ -310,6 +310,22 @@ function tick() {
   o.start(t); o.stop(t + 0.22);
 }
 
+// ✅ Win के लिए जीत की आवाज़
+function playWinSound() {
+  if (!soundOn || !audioCtx) return;
+  const t = audioCtx.currentTime;
+  [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(freq, t + i * 0.1);
+    g.gain.setValueAtTime(0.5, t + i * 0.1);
+    g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.3);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t + i * 0.1);
+    o.stop(t + i * 0.1 + 0.3);
+  });
+}
+
 // ── Toast ──
 function toast(msg) {
   const t = $('toast');
@@ -329,6 +345,7 @@ function toast(msg) {
     curRound = null;
     document.querySelectorAll('.mode').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
+    loadMyBets().then(() => { if (activeTab === 'my') renderMyHistory(); });
     sync();
   };
   $('modes').appendChild(b);
@@ -454,7 +471,7 @@ $('confirm').onclick = async () => {
       $('sheetbg').style.display = 'none';
       $('status').textContent = `✅ Bet placed: ${pick} — ₹${amt.toLocaleString('en-IN')}. Result ka wait karo...`;
       toast('✅ Bet placed!\n' + pick + ' • ₹' + amt.toLocaleString('en-IN'));
-      loadMyBets();
+      loadMyBets().then(() => { if (activeTab === 'my') renderMyHistory(); });
     } else {
       const errMap = {
         'insufficient_balance': '❌ Balance kam hai',
@@ -490,7 +507,7 @@ $('how').onclick = () => toast(
 
 $('help').onclick = () => toast('RTF Colour Prediction\nSupport: @RTFGAMMING\nChannel: @RTFGAMINGHACK0');
 
-// ── Balance UI (✅ Fixed floating point + Winning/Bonus breakdown) ──
+// ── Balance UI ──
 function updateBalanceUI() {
   const total = (balance.bonus || 0) + (balance.winning || 0);
   $('bal').textContent = '₹' + fmt(total);
@@ -567,8 +584,9 @@ async function settleMyBets() {
         m = 8.64;
       }
 
-      const baseAmt = b.amount_after_tax || b.amount;
-      const prize = win ? Math.round(baseAmt * m * 100) / 100 : 0;
+      // ✅ Win पर सीधे amount × 1.92 (0.08 टैक्स काट कर 1.92 मिलेगा)
+      const prize = win ? Math.round(b.amount * m * 100) / 100 : 0;
+      if (win) playWinSound();
 
       showResultPopup(win, r, prize, b.amount);
 
@@ -577,7 +595,7 @@ async function settleMyBets() {
         : `Better luck next time. Result ${r.number} ${r.colour} ${r.bigSmall}.`;
     } catch (e) {}
   }
-  loadMyBets();
+  loadMyBets().then(() => { if (activeTab === 'my') renderMyHistory(); });
 }
 
 function showResultPopup(win, r, prize, betAmt) {
@@ -613,7 +631,8 @@ function renderGameHistory() {
 
 async function loadMyBets() {
   try {
-    const d = await fetch('/api/my-bets?initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
+    // ✅ मोड के हिसाब से हिस्ट्री लोड करें
+    const d = await fetch('/api/my-bets?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
     if (d.bets) myBets = d.bets;
   } catch(e) {}
 }
@@ -623,11 +642,12 @@ function renderMyHistory() {
     $('histBox').innerHTML = '<div style="padding:20px;color:#9ca3af;text-align:center">Abhi koi bet history nahi hai</div>';
     return;
   }
-  $('histBox').innerHTML = myBets.slice(0, 20).map(b => `
+  $('histBox').innerHTML = myBets.slice(0, 10).map(b => `
     <div class="betcard" onclick="showBetDetail('${b._id}')">
       <div class="betbadge ${b.choice}">${b.choice}</div>
       <div class="betinfo">
-        <div class="betperiod">${b.order_no || b.round}</div>
+        <!-- ✅ Period Number यहाँ दिखाओ -->
+        <div class="betperiod">Period #${b.round}</div>
         <div class="bettime">${new Date(b.created_at).toLocaleString()}</div>
       </div>
       <div class="betright">
@@ -648,12 +668,12 @@ function showBetDetail(id) {
       <div class="detailrow"><b>Period</b><span>${b.round}</span></div>
       <div class="detailrow"><b>Purchase amount</b><span>₹${b.amount}</span></div>
       <div class="detailrow"><b>Quantity</b><span>1</span></div>
-      <div class="detailrow"><b>Amount after tax</b><span style="color:#ef4444">₹${b.amount_after_tax || b.amount}</span></div>
-      <div class="detailrow"><b>Tax</b><span>₹${b.tax || 0}</span></div>
+      <div class="detailrow"><b>Amount after tax</b><span style="color:#ef4444">₹${fmt(b.amount_after_tax || b.amount)}</span></div>
+      <div class="detailrow"><b>Tax</b><span>₹${fmt(b.tax || 0)}</span></div>
       <div class="detailrow"><b>Result</b><span>${b.result === 'pending' ? '—' : (b.result === 'win' ? 'Win' : 'Loss')}</span></div>
       <div class="detailrow"><b>Select</b><span>${b.choice}</span></div>
       <div class="detailrow"><b>Status</b><span>${b.result === 'pending' ? 'Pending' : 'Settled'}</span></div>
-      <div class="detailrow"><b>Win/lose</b><span style="color:${b.result==='win'?'#22c55e':'#ef4444'};font-weight:900">${b.payout > 0 ? '+₹' + b.payout : '-₹' + b.amount}</span></div>
+      <div class="detailrow"><b>Win/lose</b><span style="color:${b.result==='win'?'#22c55e':'#ef4444'};font-weight:900">${b.payout > 0 ? '+₹' + fmt(b.payout) : '-₹' + fmt(b.amount)}</span></div>
       <div class="detailrow"><b>Order time</b><span>${new Date(b.created_at).toLocaleString()}</span></div>
     </div>
   `;
