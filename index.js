@@ -200,13 +200,14 @@ app.get('/api/result', async (req, res) => {
   }
 });
 
-// ── GET /api/my-bets ──
+// ── GET /api/my-bets ── (✅ Mode-wise + Last 10 only)
 app.get('/api/my-bets', async (req, res) => {
   try {
     const user = validateInitData(req.query.initData || '');
     if (!user) return res.status(401).json({ error: 'invalid_auth' });
     const uid = String(user.id);
-    const bets = await Bet.find({ uid }).sort({ created_at: -1 }).limit(30).lean();
+    const mode = Number(req.query.mode) || 30;
+    const bets = await Bet.find({ uid, mode }).sort({ created_at: -1 }).limit(10).lean();
     res.json({ bets });
   } catch (e) {
     console.error('[API /my-bets]', e.message);
@@ -347,7 +348,7 @@ async function computeResultForRound(mode, round) {
   return finalResult;
 }
 
-// ── Settlement ──
+// ── Settlement (✅ 1.92x direct on amount) ──
 async function settleRound(mode, round, result) {
   const pending = await Bet.find({ mode, round, settled: false, result: 'pending' });
   if (!pending.length) return;
@@ -356,7 +357,7 @@ async function settleRound(mode, round, result) {
     let won = false, mult = 1;
     if (bet.choice_type === 'bigsmall') {
       won = bet.choice === result.bigSmall;
-      mult = WIN_MULT.bigsmall;
+      mult = WIN_MULT.bigsmall; // 1.92
     } else if (bet.choice_type === 'colour') {
       won = bet.choice === result.colour;
       mult = bet.choice === 'violet' ? WIN_MULT.violet : WIN_MULT.colour;
@@ -365,7 +366,8 @@ async function settleRound(mode, round, result) {
       mult = WIN_MULT.number;
     }
 
-    const baseAmt = bet.amount_after_tax || bet.amount;
+    // ✅ सीधे bet.amount (₹1) पर 1.92 = ₹1.92
+    const baseAmt = bet.amount;
     const totalReturn = won ? Math.round(baseAmt * mult * 100) / 100 : 0;
 
     bet.result = won ? 'win' : 'loss';
@@ -407,6 +409,42 @@ async function settlementLoop() {
 }
 
 // ══════════════════════════════════════════
+//   PRIVATE CHANNEL AUTO-LINK (12 Hours)
+// ══════════════════════════════════════════
+
+async function refreshChannelLinks() {
+  if (!IS_PRIMARY) return;
+  const channels = await getForceChannels();
+  if (!channels.length) return;
+
+  const linkMap = (await getSetting('channel_links')) || {};
+  const now = Date.now();
+  let updated = false;
+
+  for (const ch of channels) {
+    if (!linkMap[ch] || (now - linkMap[ch].created) > 12 * 3600 * 1000) {
+      try {
+        if (linkMap[ch]?.link) {
+          try {
+            const inviteLink = linkMap[ch].link.split('/').pop();
+            await bot.revokeChatInviteLink(ch, inviteLink);
+          } catch (e) { /* ignore */ }
+        }
+        const res = await bot.createChatInviteLink(ch, {
+          member_limit: 1,
+          expire_date: Math.floor(Date.now() / 1000) + 12 * 3600
+        });
+        linkMap[ch] = { link: res.invite_link, created: now };
+        updated = true;
+      } catch (e) {
+        console.error(`[Channel Link Error] ${ch}:`, e.message);
+      }
+    }
+  }
+  if (updated) await setSetting('channel_links', linkMap);
+}
+
+// ══════════════════════════════════════════
 //   BOT HANDLERS (सिर्फ primary पर)
 // ══════════════════════════════════════════
 
@@ -434,10 +472,12 @@ async function checkChannels(userId) {
 }
 
 async function sendForceJoin(chatId, missing) {
-  const buttons = missing.map((ch, i) => ([{
-    text: `📢 Join Channel ${i + 1}`,
-    url: `https://t.me/${ch.replace('@', '')}`
-  }]));
+  await refreshChannelLinks();
+  const linkMap = (await getSetting('channel_links')) || {};
+  const buttons = missing.map((ch, i) => {
+    const link = linkMap[ch]?.link || `https://t.me/${ch.replace('@', '')}`;
+    return [{ text: `📢 Join Channel ${i + 1}`, url: link }];
+  });
   buttons.push([{ text: '✅ I Joined', callback_data: 'check_join' }]);
   await sendMsg(chatId,
     '╔═══〔 🔥 JOIN REQUIRED 〕═══╗\n🚀 Bot use karne ke liye sabhi channels join karo!\n\n👉 Neeche diye links se join karo\n✅ Join karne ke baad "I Joined" dabao\n╚══════════════════════╝',
@@ -639,7 +679,9 @@ if (IS_PRIMARY) {
       let ch = txt.trim(); if (!ch.startsWith('@') && !ch.startsWith('-')) ch = '@' + ch;
       const current = (await getSetting('force_channels')) || [];
       if (current.includes(ch)) return sendMsg(chatId, '❌ Already');
-      current.push(ch); await setSetting('force_channels', current); clearUS(uid); return sendMsg(chatId, `✅ ${ch} added`);
+      current.push(ch); await setSetting('force_channels', current); clearUS(uid);
+      await refreshChannelLinks();
+      return sendMsg(chatId, `✅ ${ch} added & link generated`);
     }
     if (us.step === 'dm_uid' && String(from.id) === String(ADMIN_ID)) {
       let tUid = txt.trim();
@@ -787,7 +829,7 @@ if (IS_PRIMARY) {
     if (cb === 'set_daily_bonus') { getUS(uid).step = 'set_daily_bonus'; return sendMsg(chatId, '💰 Daily Bonus:'); }
     if (cb === 'manage_channels') {
       const channels = await getForceChannels();
-      let text = '📢 CHANNELS:\n'; channels.forEach((ch, i) => { text += `${i+1}. ${ch}\n`; });
+      let text = '📢 CHANNELS (Private channels के लिए ID डालें):\n'; channels.forEach((ch, i) => { text += `${i+1}. ${ch}\n`; });
       const buttons = channels.map((ch, i) => ([{ text: `❌ Remove ${ch}`, callback_data: `remove_ch_${i}` }]));
       buttons.push([{ text: '➕ Add', callback_data: 'add_channel' }], [{ text: '🔙 Back', callback_data: 'admin_back' }]);
       return sendMsg(chatId, text, { reply_markup: { inline_keyboard: buttons } });
@@ -799,7 +841,7 @@ if (IS_PRIMARY) {
       const removed = channels.splice(idx, 1); await setSetting('force_channels', channels);
       return sendMsg(chatId, `✅ Removed ${removed[0]}`);
     }
-    if (cb === 'add_channel') { getUS(uid).step = 'add_channel'; return sendMsg(chatId, '📢 Channel:'); }
+    if (cb === 'add_channel') { getUS(uid).step = 'add_channel'; return sendMsg(chatId, '📢 Channel ID या @username:'); }
     if (cb === 'admin_back') return showAdminPanel(chatId);
     if (cb === 'admin_dm') { getUS(uid).step = 'dm_uid'; return sendMsg(chatId, '📩 UID/@:'); }
     if (cb === 'admin_balance_edit') { getUS(uid).step = 'bal_uid'; return sendMsg(chatId, '💰 UID/@:'); }
@@ -833,6 +875,17 @@ if (IS_PRIMARY) {
       const buf = Buffer.from(JSON.stringify(users, null, 2));
       await bot.sendDocument(ADMIN_ID, buf, {}, { filename: `backup_${Date.now()}.json`, contentType: 'application/json' });
       return sendMsg(chatId, '✅ Backup sent');
+    }
+    // ✅ Update All Balances Button
+    if (cb === 'admin_update_all_balances') {
+      await sendMsg(chatId, '🔄 सभी यूजर्स का बैलेंस अपडेट किया जा रहा है...');
+      const users = await User.find({}, 'uid bonus winning').lean();
+      let updatedCount = 0;
+      for (const u of users) {
+        await User.updateOne({ uid: u.uid }, { $set: { bonus: Math.round((u.bonus || 0) * 100) / 100, winning: Math.round((u.winning || 0) * 100) / 100 } });
+        updatedCount++;
+      }
+      return sendMsg(chatId, `✅ सभी ${updatedCount} यूजर्स का बैलेंस अपडेट हो गया!`);
     }
   }));
 
@@ -945,6 +998,7 @@ async function showAdminPanel(chatId) {
       [{ text: m.force_result_mode ? '🟢 Force: ON' : '🔴 Force: OFF', callback_data: 'toggle_force_result' }],
       [{ text: '🎲 View Bets', callback_data: 'admin_view_webapp_bets' }],
       [{ text: '📊 Stats', callback_data: 'admin_stats' }, { text: '💾 Backup', callback_data: 'admin_backup' }],
+      [{ text: '🔄 Update All Balances', callback_data: 'admin_update_all_balances' }],
       [{ text: '📩 DM', callback_data: 'admin_dm' }, { text: '💰 Edit Bal', callback_data: 'admin_balance_edit' }],
       [{ text: '🚫 Ban', callback_data: 'admin_ban_user' }, { text: '📢 Broadcast', callback_data: 'admin_broadcast' }]
     ] } });
@@ -962,6 +1016,9 @@ async function showAdminPanel(chatId) {
   if (IS_PRIMARY) {
     setInterval(settlementLoop, 15000);
     console.log(`✅ Settlement loop (15s) — ROLE=${ROLE}`);
+    // ✅ हर 10 मिनट में चैनल लिंक चेक/रिफ्रेश करें (12 घंटे पुराने लिंक रिफ्रेश होंगे)
+    await refreshChannelLinks();
+    setInterval(refreshChannelLinks, 10 * 60 * 1000);
   }
 
   app.listen(PORT, () => {
