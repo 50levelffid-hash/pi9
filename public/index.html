@@ -22,7 +22,7 @@ body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,
 .mode span{display:block;font-size:20px}
 .ticket{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;border-radius:16px;padding:14px;display:flex;justify-content:space-between;gap:8px;box-shadow:0 4px 16px rgba(245,158,11,.25)}
 .how{border:1px solid #92400e;border-radius:999px;padding:6px 12px;background:transparent;font-weight:700;font-size:12px;color:#451a03;cursor:pointer}
-.balls{display:flex;gap:5px;margin-top:10px}
+.balls{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
 .ball{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;border:2px solid #fff5;font-size:14px}
 .red{background:radial-gradient(circle at 35% 30%,#fecaca,#dc2626)}
 .green{background:radial-gradient(circle at 35% 30%,#bbf7d0,#16a34a)}
@@ -345,6 +345,7 @@ let qty = 1;
 let mult = 1;
 let quickMult = 1;
 let myBets = [];
+let shownPopups = new Set(); // ✅ नया: एक बेट का पॉपअप सिर्फ 1 बार
 let soundOn = false;
 let audioCtx = null;
 let lastTick = -1;
@@ -363,7 +364,7 @@ const $ = id => document.getElementById(id);
 const colourOf = n => (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
 const fmt = n => Number(n || 0).toFixed(2).replace(/\.00$/, '');
 
-// ── Stable Fingerprint (बिना IP, बिना Canvas/WebGL, बिना UID fallback) ──
+// ── Stable Fingerprint ──
 async function getFingerprint() {
   try {
     const parts = [
@@ -666,7 +667,9 @@ async function sync() {
     const label = mode === 30 ? 'WinGo 30sec' : mode === 60 ? 'WinGo 1Min' : mode === 180 ? 'WinGo 3Min' : 'WinGo 5Min';
     $('modeName').textContent = label;
     $('period').textContent = 'Period #' + d.period;
-    $('last5').innerHTML = d.history.slice(0, 5).map(r =>
+
+    // ✅ Game History में अब 10 बॉल्स (पहले 5 थे)
+    $('last5').innerHTML = d.history.slice(0, 10).map(r =>
       `<div class="ball ${r.colour}">${r.number}</div>`
     ).join('');
 
@@ -684,8 +687,12 @@ async function sync() {
   }
 }
 
+// ✅ FIX: एक बेट का popup सिर्फ एक बार दिखेगा
 async function settleMyBets() {
   for (const b of myBets.filter(x => x.result === 'pending' && x.mode === mode && x.round < curRound)) {
+    // अगर इस बेट का popup पहले ही दिख चुका है, तो स्किप करो
+    if (shownPopups.has(b._id)) continue;
+
     try {
       const r = await fetch(`/api/result?mode=${b.mode}&round=${b.round}`).then(res => res.json());
       if (r.error) continue;
@@ -707,6 +714,7 @@ async function settleMyBets() {
       if (win) playWinSound();
 
       showResultPopup(win, r, prize, b.amount);
+      shownPopups.add(b._id); // ✅ Mark as shown
 
       $('status').innerHTML = win
         ? `🏆 Jeet gaye! Result ${r.number} ${r.colour} ${r.bigSmall}. +₹${fmt(prize)}`
@@ -749,7 +757,14 @@ function renderGameHistory() {
 async function loadMyBets() {
   try {
     const d = await fetch('/api/my-bets?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
-    if (d.bets) myBets = d.bets;
+    if (d.bets) {
+      myBets = d.bets;
+      // ✅ जो बेट्स पहले से settled हैं, उन्हें shownPopups में डाल दो
+      // (ताकि ऐप खोलने पर पुरानी Loss का popup न आए)
+      for (const b of myBets) {
+        if (b.result !== 'pending') shownPopups.add(b._id);
+      }
+    }
   } catch(e) {}
 }
 
@@ -1000,7 +1015,6 @@ async function openBenModal(isEdit) {
       </div>`;
     $('mSave').onclick = saveUpi;
   } else {
-    // Bank: load list from server? Use static list
     const bankList = (await fetch('/api/bank-list').then(r => r.json())).banks || [];
     $('benModalBody').innerHTML = `
       <div class="mfield"><label>Choose a bank</label>
