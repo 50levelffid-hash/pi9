@@ -17,7 +17,7 @@ body{margin:0;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,
 .wallet .lbl{color:#9ca3af;font-size:13px;margin-top:4px}
 .wallet .sub{color:#cbd5e1;font-size:12px;margin-top:8px;font-weight:700;display:flex;justify-content:center;gap:14px}
 .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#1a1a1a;border-radius:14px;padding:6px;margin:10px 0}
-.mode{border:0;border-radius:10px;background:transparent;color:#9ca3af;padding:10px 2px;font-weight:800;cursor:pointer;font-size:13px}
+.mode{border:0;border-radius:10px;background:transparent;color:#9ca3af;padding:10px 2px;font-weight:800;cursor:pointer;font-size:12px}
 .mode.on{background:linear-gradient(#fde68a,#d97706);color:#451a03}
 .mode span{display:block;font-size:20px}
 .ticket{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;border-radius:16px;padding:14px;display:flex;justify-content:space-between;gap:8px;box-shadow:0 4px 16px rgba(245,158,11,.25)}
@@ -110,6 +110,64 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
 .betamt.win{color:#22c55e}.betamt.loss{color:#ef4444}
 .detailrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #262626;font-size:13px}
 .detailrow b{color:#9ca3af;font-weight:600}
+
+/* ── Withdraw Page ── */
+.wdpage{display:none;position:fixed;inset:0;z-index:40;background:#0a0a0a;overflow-y:auto}
+.wdwrap{max-width:480px;margin:0 auto;padding:12px 12px 60px}
+.wdtop{display:flex;align-items:center;justify-content:space-between;padding:8px 0 14px}
+.wdback{background:#1a1a1a;border:0;color:#fff;font-size:16px;font-weight:900;padding:8px 14px;border-radius:10px;cursor:pointer}
+.wdtitle{font-size:18px;font-weight:900;color:#fde68a}
+.wdbalcard{background:linear-gradient(135deg,#fde68a,#f59e0b);border-radius:18px;padding:18px;color:#451a03;margin-bottom:14px;position:relative}
+.wdbalcard .lbl{font-size:12px;font-weight:800;opacity:.8}
+.wdbalcard .amt{font-size:32px;font-weight:900;margin-top:4px}
+.wdbalcard .ref{position:absolute;right:16px;top:16px;background:#fff8;border:0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.wdpm{background:#141414;border:1px solid #262626;border-radius:14px;padding:12px;margin-bottom:12px}
+.wdpmhead{font-size:14px;font-weight:900;margin-bottom:10px;color:#fff}
+.wdpmtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wdpmtab{border:0;border-radius:12px;padding:14px 8px;background:#1f1f1f;color:#9ca3af;font-weight:900;font-size:13px;cursor:pointer}
+.wdpmtab.on{background:linear-gradient(135deg,#fde68a,#d97706);color:#451a03}
+.wdben{background:#141414;border:1px solid #262626;border-radius:14px;padding:14px;margin-bottom:12px}
+.wdbenbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border:1px dashed #444;border-radius:12px;cursor:pointer;color:#9ca3af;font-weight:800}
+.wdbenbox.added{border-style:solid;border-color:#16a34a;color:#22c55e;align-items:flex-start}
+.wdbenrow{display:flex;justify-content:space-between;width:100%;font-size:13px;padding:4px 0;color:#cbd5e1}
+.wdbenrow b{color:#9ca3af}
+.wdwarn{color:#ef4444;font-size:12px;font-weight:800;text-align:center;margin:6px 0}
+.wdamtbox{background:#141414;border:1px solid #262626;border-radius:14px;padding:14px;margin-bottom:12px}
+.wdchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.wdchip{border:0;border-radius:8px;background:#1f1f1f;color:#d1d5db;padding:10px 4px;font-weight:900;font-size:13px;cursor:pointer}
+.wdchip.on{background:#f59e0b;color:#000}
+.wdinput{width:100%;background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:14px;font-size:18px;font-weight:900;color:#fff;text-align:center;margin-bottom:8px}
+.wdrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:8px 0;color:#cbd5e1}
+.wdrow b{color:#fde68a}
+.wdall{border:1px solid #f59e0b;background:transparent;color:#f59e0b;border-radius:8px;padding:4px 12px;font-weight:900;cursor:pointer}
+.wdbtn{width:100%;border:0;border-radius:999px;padding:16px;font-size:17px;font-weight:900;background:linear-gradient(135deg,#fde68a,#d97706);color:#451a03;cursor:pointer;margin-top:8px}
+.wdbtn:disabled{background:#374151;color:#6b7280;cursor:not-allowed}
+.wdrules{background:#141414;border:1px solid #262626;border-radius:14px;padding:14px;margin-top:12px;font-size:12px;color:#9ca3af;line-height:1.8}
+.wdrules .rl{color:#fbbf24;font-weight:800}
+.wdhist{background:#141414;border:1px solid #262626;border-radius:14px;padding:14px;margin-top:12px}
+.wdhist h3{margin:0 0 10px;font-size:15px;color:#fde68a}
+.wdcard{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;margin:8px 0;font-size:12px}
+.wdhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.wdbadge{background:#dc2626;color:#fff;border-radius:6px;padding:3px 10px;font-weight:900;font-size:11px}
+.wdstat{font-weight:900;font-size:12px}
+.wdstat.completed{color:#22c55e}.wdstat.rejected{color:#ef4444}.wdstat.pending{color:#fbbf24}
+.wdline{display:flex;justify-content:space-between;padding:3px 0;color:#cbd5e1}
+.wdline b{color:#9ca3af;font-weight:600}
+.wdremark{background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:8px;margin-top:6px;color:#cbd5e1}
+
+/* Add Beneficiary Modal */
+.modalbg{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);align-items:flex-end}
+.modal{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:auto;background:#141414;border-radius:22px 22px 0 0;border-top:2px solid #f59e0b;max-height:92vh;overflow-y:auto}
+.modalhead{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:14px;text-align:center;font-weight:900;font-size:16px;border-radius:22px 22px 0 0}
+.modalbody{padding:16px}
+.mfield{margin-bottom:12px}
+.mfield label{display:block;font-size:12px;font-weight:800;color:#9ca3af;margin-bottom:6px}
+.mfield input,.mfield select{width:100%;background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:12px;font-size:14px;color:#fff;font-weight:700}
+.mfield .err{color:#ef4444;font-size:11px;font-weight:700;margin-top:4px;display:none}
+.mbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+.mbtn{border:0;border-radius:10px;padding:14px;font-weight:900;font-size:14px;cursor:pointer}
+.mcancel{background:#374151;color:#fff}
+.msave{background:linear-gradient(135deg,#fde68a,#d97706);color:#451a03}
 </style>
 </head>
 <body>
@@ -126,6 +184,8 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
     <div class="lbl">💰 Total Balance</div>
     <div class="sub" id="walletDetail"></div>
   </div>
+
+  <button class="wdbtn" id="openWithdrawBtn" style="margin-bottom:10px">🏦 Withdraw</button>
 
   <div class="modes" id="modes"></div>
   <div class="ticket">
@@ -200,18 +260,87 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
   </div>
 </div>
 
+<!-- ══════════════════════════════════════════
+     WITHDRAW PAGE (BDG STYLE)
+     ══════════════════════════════════════════ -->
+<div class="wdpage" id="wdPage">
+  <div class="wdwrap">
+    <div class="wdtop">
+      <button class="wdback" id="wdBack">← Back</button>
+      <div class="wdtitle">Withdraw</div>
+    </div>
+
+    <div class="wdbalcard">
+      <div class="lbl">Available balance</div>
+      <div class="amt" id="wdBalance">₹0</div>
+      <button class="ref" id="wdRefresh">↻</button>
+    </div>
+
+    <div class="wdpm">
+      <div class="wdpmhead">Payment Method</div>
+      <div class="wdpmtabs">
+        <button class="wdpmtab on" id="pmUpi">📱 UPI</button>
+        <button class="wdpmtab" id="pmBank">🏦 BANK CARD</button>
+      </div>
+    </div>
+
+    <div class="wdben" id="wdBenBox">
+      <div class="wdbenbox" id="wdBenAdd">
+        <div style="font-size:28px">+</div>
+        <div>Add a bank account number</div>
+      </div>
+      <div class="wdbenbox added" id="wdBenAdded" style="display:none">
+        <div class="wdbenrow"><b>Type</b><span id="wdBenType">—</span></div>
+        <div class="wdbenrow"><b>Name</b><span id="wdBenName">—</span></div>
+        <div class="wdbenrow"><b>ID</b><span id="wdBenId">—</span></div>
+        <div class="wdbenrow"><b>Phone</b><span id="wdBenPhone">—</span></div>
+      </div>
+      <div class="wdwarn" id="wdWarn" style="display:none">Need to add beneficiary information to be able to withdraw money</div>
+    </div>
+
+    <div class="wdamtbox">
+      <div class="wdchips" id="wdChips"></div>
+      <input class="wdinput" id="wdAmount" type="number" placeholder="Please enter the amount" min="100">
+      <div class="wdrow"><span>Withdrawable balance <b id="wdWin">₹0</b></span><button class="wdall" id="wdAll">All</button></div>
+      <div class="wdrow"><span>Withdrawal amount received</span><b id="wdReceive">₹0.00</b></div>
+      <button class="wdbtn" id="wdSubmit" disabled>Withdraw</button>
+    </div>
+
+    <div class="wdrules">
+      <div class="rl">◆ Need to bet <span id="wdNeedBet">₹0.00</span> to be able to withdraw</div>
+      <div class="rl">◆ Withdraw time 00:00-23:59</div>
+      <div class="rl">◆ Today's Remaining Withdrawal Times: <span id="wdRemain">3</span></div>
+      <div class="rl">◆ Withdrawal amount range ₹100.00-₹50,000.00</div>
+      <div>◆ Please check your registered bank information again before making a withdrawal. If your registered bank information is incorrect, our company will not be responsible for any losses you may incur.</div>
+      <div>◆ If your registered bank information is incorrect, please contact customer service.</div>
+    </div>
+
+    <div class="wdhist" id="wdHist">
+      <h3>Withdrawal history</h3>
+      <div id="wdHistList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Beneficiary Modal -->
+<div class="modalbg" id="benModal">
+  <div class="modal">
+    <div class="modalhead" id="benModalTitle">Add UPI</div>
+    <div class="modalbody" id="benModalBody"></div>
+  </div>
+</div>
+
 <script>
 const TG = window.Telegram?.WebApp;
 const INIT_DATA = TG?.initData || '';
 const USER = TG?.initDataUnsafe?.user || null;
-
 if (TG) { try { TG.ready(); TG.expand(); } catch(e) {} }
 
 let mode = 30;
 let curRound = null;
 let endsAt = 0;
 let pick = null;
-let base = 1; // ✅ Min bet ₹1
+let base = 1;
 let qty = 1;
 let mult = 1;
 let quickMult = 1;
@@ -225,42 +354,35 @@ let balance = { bonus: 0, winning: 0, total: 0 };
 let betInFlight = false;
 let syncing = false;
 
+// Withdraw state
+let wdInfo = null;
+let wdType = 'upi'; // 'upi' | 'bank'
+let wdBeneficiary = null; // saved UPI/Bank
+
 const $ = id => document.getElementById(id);
 const colourOf = n => (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
 const fmt = n => Number(n || 0).toFixed(2).replace(/\.00$/, '');
 
-// ── Silent Device Verification (Background) ──
+// ── Stable Fingerprint (बिना IP, बिना Canvas/WebGL, बिना UID fallback) ──
 async function getFingerprint() {
   try {
     const parts = [
-      navigator.userAgent || '', navigator.language || '',
-      (screen.width || 0) + 'x' + (screen.height || 0),
-      String(screen.colorDepth || 0), String(new Date().getTimezoneOffset()),
-      String(navigator.hardwareConcurrency || 0), String(navigator.deviceMemory || 0),
-      String(navigator.platform || ''), String(navigator.maxTouchPoints || 0)
+      String(screen.width || 0),
+      String(screen.height || 0),
+      String(screen.colorDepth || 0),
+      String(window.devicePixelRatio || 1),
+      String(new Date().getTimezoneOffset()),
+      String(navigator.language || ''),
+      String(navigator.platform || ''),
+      String(navigator.hardwareConcurrency || 0),
+      String(navigator.maxTouchPoints || 0),
+      String(navigator.deviceMemory || 0)
     ];
-    try {
-      const c = document.createElement('canvas'); c.width = 200; c.height = 40;
-      const ctx = c.getContext('2d'); ctx.textBaseline = 'top'; ctx.font = '14px Arial';
-      ctx.fillStyle = '#f60'; ctx.fillRect(125, 1, 62, 20);
-      ctx.fillStyle = '#069'; ctx.fillText('RTF-Game-Device', 2, 15);
-      parts.push(c.toDataURL());
-    } catch(e) {}
-    try {
-      const c = document.createElement('canvas');
-      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
-      if (gl) {
-        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-        if (dbg) {
-          parts.push(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
-          parts.push(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || '');
-        }
-      }
-    } catch(e) {}
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|')));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    const raw = parts.join('|');
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+    return 'dev_' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
   } catch(e) {
-    return 'fallback_' + (USER?.id || 'unknown');
+    return 'fb_' + screen.width + 'x' + screen.height + '_' + new Date().getTimezoneOffset();
   }
 }
 
@@ -310,7 +432,6 @@ function tick() {
   o.start(t); o.stop(t + 0.22);
 }
 
-// ✅ Win के लिए जीत की आवाज़
 function playWinSound() {
   if (!soundOn || !audioCtx) return;
   const t = audioCtx.currentTime;
@@ -326,7 +447,6 @@ function playWinSound() {
   });
 }
 
-// ── Toast ──
 function toast(msg) {
   const t = $('toast');
   t.textContent = msg;
@@ -335,11 +455,12 @@ function toast(msg) {
   t._tm = setTimeout(() => t.style.display = 'none', 2400);
 }
 
-// ── Build modes ──
+// ── Build modes (✅ WinGo नाम) ──
 [30, 60, 180, 300].forEach(m => {
   const b = document.createElement('button');
   b.className = 'mode' + (m === mode ? ' on' : '');
-  b.innerHTML = `<span>◷</span>${m < 60 ? m + 's' : (m/60) + 'min'}`;
+  const label = m === 30 ? 'WinGo 30sec' : m === 60 ? 'WinGo 1Min' : m === 180 ? 'WinGo 3Min' : 'WinGo 5Min';
+  b.innerHTML = `<span>◷</span>${label}`;
   b.onclick = () => {
     mode = m;
     curRound = null;
@@ -351,7 +472,7 @@ function toast(msg) {
   $('modes').appendChild(b);
 });
 
-// ── Build numbers ──
+// Build numbers
 for (let i = 0; i < 10; i++) {
   const b = document.createElement('button');
   b.className = 'nbtn ' + colourOf(i);
@@ -360,7 +481,7 @@ for (let i = 0; i < 10; i++) {
   $('nums').appendChild(b);
 }
 
-// ── Build multipliers ──
+// Build multipliers
 [1, 5, 10, 20, 50, 100].forEach(m => {
   const b = document.createElement('button');
   b.className = 'chip' + (m === 1 ? ' on' : '');
@@ -382,7 +503,7 @@ for (let i = 0; i < 10; i++) {
   $('sheetMults').appendChild(c);
 });
 
-// ── Build base amounts (✅ ₹1 se start) ──
+// Build base amounts
 [1, 5, 10, 50, 100].forEach(v => {
   const b = document.createElement('button');
   b.className = 'chip' + (v === 1 ? ' on' : '');
@@ -398,7 +519,6 @@ for (let i = 0; i < 10; i++) {
 function total() { return base * qty * mult; }
 function updateTotal() { $('confirm').textContent = 'Pay ₹' + total().toLocaleString('en-IN'); }
 
-// ── Open sheet ──
 function openSheet(p) {
   if (!endsAt) { sync(); return; }
   if (Math.ceil((endsAt - Date.now()) / 1000) <= 5) {
@@ -410,7 +530,8 @@ function openSheet(p) {
   $('qty').value = 1;
   mult = quickMult;
   [...$('sheetMults').children].forEach((x, i) => x.classList.toggle('on', [1,5,10,20,50,100][i] === mult));
-  $('sheetMode').textContent = 'Mode ' + (mode < 60 ? mode + 's' : (mode/60) + 'min');
+  const label = mode === 30 ? 'WinGo 30sec' : mode === 60 ? 'WinGo 1Min' : mode === 180 ? 'WinGo 3Min' : 'WinGo 5Min';
+  $('sheetMode').textContent = label;
   const pickLabel = /^[0-9]$/.test(p) ? 'Number ' + p : (p === 'Big' || p === 'Small') ? p : p.charAt(0).toUpperCase() + p.slice(1);
   $('selPick').textContent = 'Select ' + pickLabel;
   updateTotal();
@@ -428,7 +549,6 @@ $('plus').onclick = () => { qty++; $('qty').value = qty; updateTotal(); };
 $('qty').oninput = () => { qty = Math.max(1, Math.floor(Number($('qty').value) || 1)); updateTotal(); };
 $('resOk').onclick = () => $('resultpop').style.display = 'none';
 
-// ── Place bet ──
 $('confirm').onclick = async () => {
   if (betInFlight) return;
   const left = Math.ceil((endsAt - Date.now()) / 1000);
@@ -479,7 +599,8 @@ $('confirm').onclick = async () => {
         'too_late': '⏰ Time khatam',
         'wrong_round': '⏰ Round change ho gaya — retry karo',
         'invalid_auth': '❌ Auth fail — mini-app reopen karo',
-        'banned': '🚫 Aapko ban kiya gaya hai'
+        'banned': '🚫 Aapko ban kiya gaya hai',
+        'too_fast': '⏳ थोड़ा धीरे, 1 सेकंड बाद retry'
       };
       toast(errMap[r.error] || '❌ Bet nahi lag payi');
       if (r.error === 'wrong_round') sync();
@@ -493,7 +614,6 @@ $('confirm').onclick = async () => {
   }
 };
 
-// ── How to play ──
 $('how').onclick = () => toast(
   'Colour Prediction Game\n' +
   '• Big/Small — 1.92x\n' +
@@ -502,12 +622,12 @@ $('how').onclick = () => toast(
   '• Exact Number — 8.64x\n' +
   '• Tax: 4% (Bet ₹1 → ₹0.96)\n' +
   '• Last 5 sec me bet nahi.\n' +
-  '• Deduction: Bonus → Winning'
+  '• Deduction: Bonus → Winning\n' +
+  '• Withdraw: Min ₹100, Bonus=0 ज़रूरी'
 );
 
 $('help').onclick = () => toast('RTF Colour Prediction\nSupport: @RTFGAMMING\nChannel: @RTFGAMINGHACK0');
 
-// ── Balance UI ──
 function updateBalanceUI() {
   const total = (balance.bonus || 0) + (balance.winning || 0);
   $('bal').textContent = '₹' + fmt(total);
@@ -522,7 +642,6 @@ $('walletBox').onclick = () => {
   toast(`💸 Winning (Withdrawable): ₹${fmt(balance.winning)}\n🎁 Bonus: ₹${fmt(balance.bonus)}\n💰 Total: ₹${fmt((balance.bonus||0)+(balance.winning||0))}`);
 };
 
-// ── Sync state ──
 async function sync() {
   if (syncing) return;
   syncing = true;
@@ -544,7 +663,8 @@ async function sync() {
     balance = d.balance;
     updateBalanceUI();
 
-    $('modeName').textContent = 'Mode ' + (mode < 60 ? mode + 's' : (mode/60) + 'min');
+    const label = mode === 30 ? 'WinGo 30sec' : mode === 60 ? 'WinGo 1Min' : mode === 180 ? 'WinGo 3Min' : 'WinGo 5Min';
+    $('modeName').textContent = label;
     $('period').textContent = 'Period #' + d.period;
     $('last5').innerHTML = d.history.slice(0, 5).map(r =>
       `<div class="ball ${r.colour}">${r.number}</div>`
@@ -564,7 +684,6 @@ async function sync() {
   }
 }
 
-// ── Settle my pending bets ──
 async function settleMyBets() {
   for (const b of myBets.filter(x => x.result === 'pending' && x.mode === mode && x.round < curRound)) {
     try {
@@ -584,7 +703,6 @@ async function settleMyBets() {
         m = 8.64;
       }
 
-      // ✅ Win पर सीधे amount × 1.92 (0.08 टैक्स काट कर 1.92 मिलेगा)
       const prize = win ? Math.round(b.amount * m * 100) / 100 : 0;
       if (win) playWinSound();
 
@@ -616,7 +734,6 @@ function showResultPopup(win, r, prize, betAmt) {
   window._popTm = setTimeout(() => $('resultpop').style.display = 'none', 3000);
 }
 
-// ── Render history tables ──
 function renderGameHistory() {
   $('histBox').innerHTML = '<table><tr><th>Period</th><th>Number</th><th>Big/Small</th><th>Colour</th></tr>' +
     lastHistory.map(r =>
@@ -631,7 +748,6 @@ function renderGameHistory() {
 
 async function loadMyBets() {
   try {
-    // ✅ मोड के हिसाब से हिस्ट्री लोड करें
     const d = await fetch('/api/my-bets?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
     if (d.bets) myBets = d.bets;
   } catch(e) {}
@@ -646,7 +762,6 @@ function renderMyHistory() {
     <div class="betcard" onclick="showBetDetail('${b._id}')">
       <div class="betbadge ${b.choice}">${b.choice}</div>
       <div class="betinfo">
-        <!-- ✅ Period Number यहाँ दिखाओ -->
         <div class="betperiod">Period #${b.round}</div>
         <div class="bettime">${new Date(b.created_at).toLocaleString()}</div>
       </div>
@@ -679,7 +794,6 @@ function showBetDetail(id) {
   `;
 }
 
-// ── Tabs ──
 $('gameTab').onclick = () => {
   activeTab = 'game';
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
@@ -692,6 +806,289 @@ $('myTab').onclick = () => {
   $('myTab').classList.add('on');
   loadMyBets().then(renderMyHistory);
 };
+
+// ══════════════════════════════════════════
+//   WITHDRAW SYSTEM
+// ══════════════════════════════════════════
+
+const WD_CHIPS = [100, 500, 1000, 2000, 5000, 10000, 30000, 50000];
+WD_CHIPS.forEach(v => {
+  const b = document.createElement('button');
+  b.className = 'wdchip';
+  b.textContent = v >= 1000 ? (v/1000) + 'K' : v;
+  b.onclick = () => {
+    $('wdAmount').value = v;
+    document.querySelectorAll('.wdchip').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    updateWdAmount();
+  };
+  $('wdChips').appendChild(b);
+});
+
+$('openWithdrawBtn').onclick = async () => {
+  $('wdPage').style.display = 'block';
+  await refreshWd();
+};
+
+$('wdBack').onclick = () => {
+  $('wdPage').style.display = 'none';
+};
+
+$('wdRefresh').onclick = () => refreshWd();
+
+$('pmUpi').onclick = () => {
+  wdType = 'upi';
+  $('pmUpi').classList.add('on'); $('pmBank').classList.remove('on');
+  loadBeneficiaryForType();
+};
+
+$('pmBank').onclick = () => {
+  wdType = 'bank';
+  $('pmBank').classList.add('on'); $('pmUpi').classList.remove('on');
+  loadBeneficiaryForType();
+};
+
+async function refreshWd() {
+  try {
+    const r = await fetch('/api/withdraw-info?initData=' + encodeURIComponent(INIT_DATA)).then(res => res.json());
+    if (r.error) { toast('❌ ' + r.error); return; }
+    wdInfo = r;
+    $('wdBalance').textContent = '₹' + fmt(r.total);
+    $('wdWin').textContent = '₹' + fmt(r.winning);
+    $('wdNeedBet').textContent = '₹' + fmt(r.need_to_bet || 0);
+    $('wdRemain').textContent = r.remaining_today;
+    await loadBeneficiaryForType();
+    await loadWdHistory();
+    updateWdAmount();
+  } catch(e) { toast('❌ Network error'); }
+}
+
+async function loadBeneficiaryForType() {
+  try {
+    const r = await fetch('/api/beneficiary?initData=' + encodeURIComponent(INIT_DATA)).then(res => res.json());
+    const list = r.beneficiaries || [];
+    wdBeneficiary = list.find(x => x.type === wdType) || null;
+
+    if (wdBeneficiary) {
+      $('wdBenAdd').style.display = 'none';
+      $('wdBenAdded').style.display = 'flex';
+      $('wdBenType').textContent = wdType.toUpperCase();
+      if (wdType === 'upi') {
+        $('wdBenName').textContent = wdBeneficiary.upi_name || '—';
+        $('wdBenId').textContent = wdBeneficiary.upi_id || '—';
+      } else {
+        $('wdBenName').textContent = wdBeneficiary.holder_name || '—';
+        $('wdBenId').textContent = (wdBeneficiary.bank_name || '') + ' • ' + (wdBeneficiary.account_number || '');
+      }
+      $('wdBenPhone').textContent = wdBeneficiary.phone || '—';
+      $('wdWarn').style.display = 'none';
+      $('wdBenAdded').onclick = () => openBenModal(true);
+    } else {
+      $('wdBenAdd').style.display = 'flex';
+      $('wdBenAdded').style.display = 'none';
+      $('wdWarn').style.display = 'block';
+      $('wdBenAdd').onclick = () => openBenModal(false);
+    }
+    updateWdAmount();
+  } catch(e) {}
+}
+
+async function loadWdHistory() {
+  try {
+    const r = await fetch('/api/withdraw-history?initData=' + encodeURIComponent(INIT_DATA)).then(res => res.json());
+    const list = r.history || [];
+    if (!list.length) {
+      $('wdHistList').innerHTML = '<div style="padding:16px;text-align:center;color:#9ca3af">No withdrawal history</div>';
+      return;
+    }
+    $('wdHistList').innerHTML = list.map(t => {
+      const statusClass = t.status === 'approved' ? 'completed' : t.status === 'rejected' ? 'rejected' : 'pending';
+      const statusText = t.status === 'approved' ? 'Completed' : t.status === 'rejected' ? 'Rejected' : 'Pending';
+      return `
+        <div class="wdcard">
+          <div class="wdhead">
+            <span class="wdbadge">Withdraw</span>
+            <span class="wdstat ${statusClass}">${statusText}</span>
+          </div>
+          <div class="wdline"><b>Balance</b><span>₹${fmt(t.amount)}</span></div>
+          <div class="wdline"><b>Type</b><span>${(t.withdraw_type || '').toUpperCase() || '—'}</span></div>
+          <div class="wdline"><b>Time</b><span>${new Date(t.created_at).toLocaleString()}</span></div>
+          <div class="wdline"><b>Order number</b><span>${t.order_no || '—'}</span></div>
+          ${t.admin_note ? `<div class="wdremark"><b>Remarks:</b> ${t.admin_note}</div>` : ''}
+        </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+function updateWdAmount() {
+  const amt = Number($('wdAmount').value) || 0;
+  $('wdReceive').textContent = '₹' + fmt(amt);
+  const btn = $('wdSubmit');
+
+  if (!wdInfo) { btn.disabled = true; return; }
+  if (wdInfo.need_to_bet > 0) { btn.disabled = true; return; }
+  if (!wdBeneficiary) { btn.disabled = true; return; }
+  if (amt < 100 || amt > 50000) { btn.disabled = true; return; }
+  if (amt > wdInfo.winning) { btn.disabled = true; return; }
+  if (wdInfo.remaining_today <= 0) { btn.disabled = true; return; }
+  btn.disabled = false;
+}
+
+$('wdAmount').oninput = updateWdAmount;
+$('wdAll').onclick = () => {
+  if (!wdInfo) return;
+  $('wdAmount').value = Math.min(wdInfo.winning, 50000);
+  updateWdAmount();
+};
+
+$('wdSubmit').onclick = async () => {
+  const amt = Number($('wdAmount').value);
+  if (!amt || amt < 100) { toast('❌ Min ₹100'); return; }
+  if (wdInfo.need_to_bet > 0) { toast(`❌ पहले ₹${wdInfo.need_to_bet} का बेट लगाओ (Bonus)`); return; }
+  if (!wdBeneficiary) { toast('❌ पहले UPI/Bank add करो'); return; }
+
+  $('wdSubmit').disabled = true;
+  $('wdSubmit').textContent = 'Processing...';
+
+  try {
+    const r = await fetch('/api/withdraw', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: INIT_DATA, amount: amt, type: wdType })
+    }).then(res => res.json());
+
+    if (r.ok) {
+      toast(`✅ Withdrawal request भेज दी!\nOrder: ${r.order_no}\nAmount: ₹${r.amount}`);
+      $('wdAmount').value = '';
+      balance = r.balance;
+      updateBalanceUI();
+      await refreshWd();
+    } else {
+      const errMap = {
+        'need_to_bet': `❌ पहले ₹${r.bonus || 0} का बेट लगाओ (Bonus)`,
+        'insufficient_winning': '❌ Winning कम है',
+        'daily_limit_reached': '❌ आज की 3 बार की लिमिट पूरी',
+        'beneficiary_missing': '❌ पहले UPI/Bank add करो',
+        'invalid_amount': '❌ Min ₹100',
+        'exceeds_max': '❌ Max ₹50,000'
+      };
+      toast(errMap[r.error] || '❌ Withdrawal fail');
+    }
+  } catch(e) { toast('❌ Network error'); }
+  finally {
+    $('wdSubmit').textContent = 'Withdraw';
+    updateWdAmount();
+  }
+};
+
+// ── Beneficiary Modal ──
+async function openBenModal(isEdit) {
+  $('benModal').style.display = 'flex';
+  const isUpi = wdType === 'upi';
+  $('benModalTitle').textContent = (isEdit ? 'Edit ' : 'Add ') + (isUpi ? 'UPI' : 'Bank');
+
+  if (isUpi) {
+    $('benModalBody').innerHTML = `
+      <div class="mfield"><label>UPI Name</label><input id="mUpiName" placeholder="Full Name" value="${wdBeneficiary?.upi_name || ''}"></div>
+      <div class="mfield"><label>Phone Number</label><input id="mPhone" placeholder="10 digit" maxlength="10" value="${wdBeneficiary?.phone || ''}"></div>
+      <div class="mfield"><label>UPI ID</label><input id="mUpiId" placeholder="name@bank" value="${wdBeneficiary?.upi_id || ''}"><div class="err" id="errUpi">Invalid UPI ID (e.g. @ybl, @axl, @paytm)</div></div>
+      <div class="mfield"><label>Confirm UPI ID</label><input id="mUpiId2" placeholder="Re-enter UPI ID"></div>
+      <div style="color:#f59e0b;font-size:11px;font-weight:700">⚠️ For your safety, avoid using phone number as UPI ID.</div>
+      <div class="mbtns">
+        <button class="mbtn mcancel" onclick="closeBenModal()">Cancel</button>
+        <button class="mbtn msave" id="mSave">Save</button>
+      </div>`;
+    $('mSave').onclick = saveUpi;
+  } else {
+    // Bank: load list from server? Use static list
+    const bankList = (await fetch('/api/bank-list').then(r => r.json())).banks || [];
+    $('benModalBody').innerHTML = `
+      <div class="mfield"><label>Choose a bank</label>
+        <select id="mBank"><option value="">Please select a bank</option>
+          ${bankList.map(b => `<option value="${b.name}">${b.name}</option>`).join('')}
+        </select></div>
+      <div class="mfield"><label>Full recipient's name</label><input id="mHolder" placeholder="Full Name" value="${wdBeneficiary?.holder_name || ''}"></div>
+      <div class="mfield"><label>Bank account number</label><input id="mAcc" placeholder="Account Number" value="${wdBeneficiary?.account_number || ''}"></div>
+      <div class="mfield"><label>Phone number</label><input id="mPhone" placeholder="10 digit" maxlength="10" value="${wdBeneficiary?.phone || ''}"></div>
+      <div class="mfield"><label>Mail (optional)</label><input id="mEmail" placeholder="email@example.com" value="${wdBeneficiary?.email || ''}"></div>
+      <div class="mfield"><label>IFSC code</label><input id="mIfsc" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase" value="${wdBeneficiary?.ifsc || ''}"><div class="err" id="errIfsc">Invalid IFSC for selected bank</div></div>
+      <div class="mbtns">
+        <button class="mbtn mcancel" onclick="closeBenModal()">Cancel</button>
+        <button class="mbtn msave" id="mSave">Save</button>
+      </div>`;
+    $('mSave').onclick = saveBank;
+  }
+}
+
+function closeBenModal() {
+  $('benModal').style.display = 'none';
+}
+
+async function saveUpi() {
+  const upi_name = $('mUpiName').value.trim();
+  const phone = $('mPhone').value.trim();
+  const upi_id = $('mUpiId').value.trim();
+  const upi_id2 = $('mUpiId2').value.trim();
+
+  if (!upi_name) return toast('❌ UPI Name');
+  if (!/^\d{10}$/.test(phone)) return toast('❌ 10-digit phone');
+  if (upi_id !== upi_id2) return toast('❌ UPI ID match नहीं');
+  if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi_id)) {
+    $('errUpi').style.display = 'block';
+    return;
+  }
+  $('errUpi').style.display = 'none';
+
+  const r = await fetch('/api/beneficiary', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ initData: INIT_DATA, type: 'upi', upi_name, upi_id, phone })
+  }).then(res => res.json());
+
+  if (r.ok) {
+    toast('✅ UPI saved!');
+    closeBenModal();
+    await refreshWd();
+  } else {
+    toast('❌ ' + (r.error === 'invalid_upi_id' ? 'Invalid UPI ID' : r.error));
+  }
+}
+
+async function saveBank() {
+  const bank_name = $('mBank').value;
+  const holder_name = $('mHolder').value.trim();
+  const account_number = $('mAcc').value.trim();
+  const phone = $('mPhone').value.trim();
+  const email = $('mEmail').value.trim();
+  const ifsc = $('mIfsc').value.trim().toUpperCase();
+
+  if (!bank_name) return toast('❌ Bank चुनो');
+  if (!holder_name) return toast('❌ Holder Name');
+  if (!/^\d{9,18}$/.test(account_number)) return toast('❌ Account Number invalid');
+  if (!/^\d{10}$/.test(phone)) return toast('❌ 10-digit phone');
+  if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
+    $('errIfsc').style.display = 'block';
+    return;
+  }
+  $('errIfsc').style.display = 'none';
+
+  const r = await fetch('/api/beneficiary', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ initData: INIT_DATA, type: 'bank', bank_name, holder_name, account_number, phone, email, ifsc })
+  }).then(res => res.json());
+
+  if (r.ok) {
+    toast('✅ Bank saved!');
+    closeBenModal();
+    await refreshWd();
+  } else {
+    if (r.error === 'invalid_ifsc') {
+      $('errIfsc').style.display = 'block';
+      toast('❌ Invalid IFSC for ' + bank_name);
+    } else {
+      toast('❌ ' + r.error);
+    }
+  }
+}
 
 // ── Timer display ──
 setInterval(() => {
