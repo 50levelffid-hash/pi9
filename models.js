@@ -39,9 +39,17 @@ const betSchema = new mongoose.Schema({
   order_no: { type: String, default: null },
   created_at: { type: Date, default: Date.now }
 });
+
+// ✅ Basic & Query Indexes
 betSchema.index({ mode: 1, round: 1 });
 betSchema.index({ uid: 1, created_at: -1 });
 betSchema.index({ settled: 1, mode: 1, round: 1 });
+
+// ✅ Mode-wise History Fast Query + Last 10 (UI के लिए)
+betSchema.index({ uid: 1, mode: 1, created_at: -1 });
+
+// ✅ 24 Hours Auto-Delete (TTL Index)
+betSchema.index({ created_at: 1 }, { expireAfterSeconds: 86400 });
 
 // ── Device ──
 const deviceSchema = new mongoose.Schema({
@@ -89,6 +97,9 @@ const transactionSchema = new mongoose.Schema({
   admin_note: { type: String, default: null },
   created_at: { type: Date, default: Date.now }
 });
+
+// ✅ Transactions भी 24 घंटे या 7 दिन बाद साफ करने हों तो यहाँ TTL लगा सकते हैं (optional)
+// transactionSchema.index({ created_at: 1 }, { expireAfterSeconds: 604800 }); // 7 days
 
 module.exports = {
   User: mongoose.model('User', userSchema),
