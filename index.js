@@ -106,7 +106,7 @@ app.get('/api/state', async (req, res) => {
 
     const forceMode = (await getSetting('force_result_mode')) || false;
     const history = [];
-    for (let r = round - 1; r > round - 6; r--) {
+    for (let r = round - 1; r > round - 11; r--) {
       const stored = await Settings.findOne({ key: `result_${mode}_${r}` });
       if (stored && stored.value) history.push(stored.value);
       else history.push(resultFor(mode, r, forceMode));
