@@ -868,14 +868,13 @@ const WELCOME_TEXT = (name, uid) => `✨━━━━━━━━━━━━━�
 ━━━━━━━━━━━━━━━━━━━━━━
 💰 Min ₹50
 💰 ₹100 → 🎁 ₹5 Bonus
-💰 ₹300 → 🎁 Referrer को ₹50!
+💰 Kabhi Aapka referal ₹300 Deposit Karega To Appko → 🎁 ₹50 Milega 
 
 ━━━━━━━━━━━━━━━━━━━━━━
 🎁 REFERRAL
 ━━━━━━━━━━━━━━━━━━━━━━
 🔗 Refer ₹1 Instant
-💎 ₹300 deposit → ₹50 Bonus
-🔒 Device Verification ON
+Referal 💎 ₹300 deposit → ₹50 Bonus
 
 ✨ READY TO WIN BIG ✨`;
 
