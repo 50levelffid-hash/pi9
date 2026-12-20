@@ -1,7 +1,8 @@
 // ══════════════════════════════════════════
 //   RTF Gaming Bot — 2 Instance (primary/webapp)
-//   Final Updated: Withdraw System, Bank/UPI Validation,
-//   Bonus Lock, 1.92x, Stable Device Verify, Concurrency Fix
+//   Final Updated: Bot Style (Primary/Success/Danger),
+//   Set All Balances (Bonus only), User Loss Amount (Big/Small only),
+//   Force/Loss Exclusive Auto-Off, 1.92x, Withdraw System, Bank/UPI
 // ══════════════════════════════════════════
 require('dotenv').config();
 const crypto = require('crypto');
@@ -23,12 +24,73 @@ const FORCE_CH = (process.env.CHANNELS || '').split(',').map(s => s.trim()).filt
 
 if (!TOKEN || !ADMIN_ID) { console.error('BOT_TOKEN/ADMIN_ID missing'); process.exit(1); }
 
+// Bot — polling सिर्फ primary
 const bot = new TelegramBot(TOKEN, {
   polling: IS_PRIMARY ? {
     interval: 300, autoStart: true,
     params: { timeout: 10, allowed_updates: ['message', 'callback_query'] }
   } : false
 });
+
+// ══════════════════════════════════════════
+//   ✅ TELEGRAM API HELPER (Style Support)
+//   Direct fetch to Telegram API (style field के साथ)
+// ══════════════════════════════════════════
+async function tgApi(method, body) {
+  try {
+    const url = `https://api.telegram.org/bot${TOKEN}/${method}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  } catch (e) {
+    console.error(`[tgApi ${method}]`, e.message);
+    return { ok: false };
+  }
+}
+
+// ✅ Style helper: Inline button बनाओ
+// style = 'primary' | 'success' | 'danger' | undefined
+function ibtn(text, callback_data, style) {
+  const b = { text, callback_data };
+  if (style) b.style = style;
+  return b;
+}
+function iurl(text, url, style) {
+  const b = { text, url };
+  if (style) b.style = style;
+  return b;
+}
+
+// ✅ Inline message भेजो (style के साथ)
+async function sendInline(chatId, text, rows, opts = {}) {
+  const body = {
+    chat_id: chatId,
+    text,
+    reply_markup: { inline_keyboard: rows },
+    ...opts
+  };
+  return await tgApi('sendMessage', body);
+}
+
+// ✅ Inline edit (style के साथ)
+async function editInline(chatId, msgId, text, rows, opts = {}) {
+  const body = {
+    chat_id: chatId,
+    message_id: msgId,
+    text,
+    reply_markup: { inline_keyboard: rows },
+    ...opts
+  };
+  return await tgApi('editMessageText', body);
+}
+
+// ✅ Regular message (style नहीं—text/photo के लिए)
+async function sendMsg(chatId, text, opts = {}) {
+  try { return await bot.sendMessage(chatId, text, opts); } catch (e) { return null; }
+}
 
 function validateInitData(initData) {
   if (!initData || typeof initData !== 'string') return null;
@@ -59,21 +121,15 @@ app.get('/', (req, res) => {
 });
 app.get('/health', (_, res) => res.json({ status: 'ok', role: ROLE }));
 
-// ✅ Bank List API (Frontend Dropdown के लिए)
 app.get('/api/bank-list', (_, res) => {
-  try {
-    res.json({ banks: getBankList() });
-  } catch (e) {
-    res.status(500).json({ error: 'server_error' });
-  }
+  try { res.json({ banks: getBankList() }); }
+  catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 const userState = new Map();
 function getUS(uid) { if (!userState.has(uid)) userState.set(uid, {}); return userState.get(uid); }
 function clearUS(uid) { userState.delete(uid); }
-async function sendMsg(chatId, text, opts = {}) {
-  try { return await bot.sendMessage(chatId, text, opts); } catch (e) { return null; }
-}
+
 function calcDepositBonus(amt) {
   return amt >= 100 ? Math.floor(amt / 100) * 5 : 0;
 }
@@ -355,16 +411,10 @@ app.get('/api/withdraw-info', async (req, res) => {
     const canWithdraw = (bonus === 0) && (winning >= 100) && (remaining > 0);
 
     res.json({
-      uid,
-      bonus,
-      winning,
-      total,
-      min_withdraw: 100,
-      max_withdraw: 50000,
-      daily_limit: 3,
-      remaining_today: remaining,
-      can_withdraw: canWithdraw,
-      need_to_bet: bonus,
+      uid, bonus, winning, total,
+      min_withdraw: 100, max_withdraw: 50000,
+      daily_limit: 3, remaining_today: remaining,
+      can_withdraw: canWithdraw, need_to_bet: bonus,
       rules: {
         withdraw_time: '00:00-23:59',
         bank_warning: 'Please check your registered bank information again before making a withdrawal. If your registered bank information is incorrect, our company will not be responsible for any losses you may incur.'
@@ -396,9 +446,7 @@ app.post('/api/beneficiary', async (req, res) => {
     if (!user) return res.status(401).json({ error: 'invalid_auth' });
 
     const uid = String(user.id);
-    if (!['upi', 'bank'].includes(type)) {
-      return res.status(400).json({ error: 'invalid_type' });
-    }
+    if (!['upi', 'bank'].includes(type)) return res.status(400).json({ error: 'invalid_type' });
 
     if (type === 'upi') {
       const { upi_name, upi_id, phone } = payload;
@@ -419,9 +467,7 @@ app.post('/api/beneficiary', async (req, res) => {
       if (!bank_name || !holder_name || !account_number || !phone || !ifsc) {
         return res.status(400).json({ error: 'missing_fields' });
       }
-      if (!validateIFSC(bank_name, ifsc)) {
-        return res.status(400).json({ error: 'invalid_ifsc' });
-      }
+      if (!validateIFSC(bank_name, ifsc)) return res.status(400).json({ error: 'invalid_ifsc' });
       if (!/^\d{10}$/.test(phone)) return res.status(400).json({ error: 'invalid_phone' });
 
       const existing = await Beneficiary.findOne({ uid, type: 'bank' });
@@ -468,14 +514,10 @@ app.post('/api/withdraw', async (req, res) => {
       });
     }
 
-    if ((u.winning || 0) < amt) {
-      return res.status(400).json({ error: 'insufficient_winning', winning: u.winning });
-    }
+    if ((u.winning || 0) < amt) return res.status(400).json({ error: 'insufficient_winning', winning: u.winning });
 
     const todayCount = await getTodayWithdrawCount(uid);
-    if (todayCount >= 3) {
-      return res.status(400).json({ error: 'daily_limit_reached', limit: 3 });
-    }
+    if (todayCount >= 3) return res.status(400).json({ error: 'daily_limit_reached', limit: 3 });
 
     const ben = await Beneficiary.findOne({ uid, type });
     if (!ben) return res.status(400).json({ error: 'beneficiary_missing' });
@@ -490,10 +532,7 @@ app.post('/api/withdraw', async (req, res) => {
     const orderNo = 'WD' + Date.now() + Math.floor(Math.random() * 100000);
 
     const txn = await Transaction.create({
-      uid,
-      type: 'withdrawal',
-      amount: amt,
-      status: 'pending',
+      uid, type: 'withdrawal', amount: amt, status: 'pending',
       withdraw_type: type,
       beneficiary_snapshot: ben.toObject(),
       order_no: orderNo
@@ -513,18 +552,14 @@ app.post('/api/withdraw', async (req, res) => {
         : `🏦 Bank: ${ben.bank_name}\n👤 Holder: ${ben.holder_name}\n🔢 A/C: ${ben.account_number}\n🔢 IFSC: ${ben.ifsc}\n📱 Phone: ${ben.phone}\n📧 Email: ${ben.email || 'N/A'}`) +
       `\n━━━━━━━━━━━━━━━━━━━━\n⏱️ ` + new Date().toLocaleString('en-IN');
 
-    const adminKb = { inline_keyboard: [[
-      { text: '✅ Pay', callback_data: `w_ok_${uid}_${amt}_${txn._id}` },
-      { text: '❌ Reject', callback_data: `w_no_${uid}_${amt}_${txn._id}` }
-    ]] };
-
-    await sendMsg(ADMIN_ID, adminText, { reply_markup: adminKb });
+    // ✅ Style के साथ Pay/Reject
+    await sendInline(ADMIN_ID, adminText, [[
+      ibtn('✅ Pay', `w_ok_${uid}_${amt}_${txn._id}`, 'success'),
+      ibtn('❌ Reject', `w_no_${uid}_${amt}_${txn._id}`, 'danger')
+    ]]);
 
     res.json({
-      ok: true,
-      order_no: orderNo,
-      amount: amt,
-      type,
+      ok: true, order_no: orderNo, amount: amt, type,
       balance: { winning: updated.winning, bonus: updated.bonus, total: updated.winning + updated.bonus }
     });
   } catch (e) {
@@ -548,7 +583,7 @@ app.get('/api/withdraw-history', async (req, res) => {
 });
 
 // ══════════════════════════════════════════
-//   Result computation
+//   Result computation — Force Mode + NEW: User Loss Amount
 // ══════════════════════════════════════════
 async function computeResultForRound(mode, round) {
   const storedKey = `result_${mode}_${round}`;
@@ -556,10 +591,91 @@ async function computeResultForRound(mode, round) {
   if (stored && stored.value) return stored.value;
 
   const forceMode = (await getSetting('force_result_mode')) || false;
+  const lossMode = (await getSetting('user_loss_mode')) || false;
+  const lossAmount = Number(await getSetting('user_loss_amount')) || 0;
+
   const autoResult = resultFor(mode, round, forceMode);
   let finalResult = autoResult;
 
-  if (forceMode) {
+  // ══════════════════════════════════════════
+  //   ✅ NEW: User Loss Amount System
+  //   (Big/Small only, Hedgers skip, Multiple Top = Normal)
+  // ══════════════════════════════════════════
+  if (lossMode && lossAmount > 0) {
+    const bets = await Bet.find({ mode, round, choice_type: 'bigsmall' }).lean();
+
+    if (bets.length) {
+      // Per-user totals
+      const userTotals = {};
+      for (const b of bets) {
+        if (!userTotals[b.uid]) userTotals[b.uid] = { big: 0, small: 0, total: 0, choices: [] };
+        if (b.choice === 'Big') userTotals[b.uid].big += b.amount;
+        else userTotals[b.uid].small += b.amount;
+        userTotals[b.uid].total += b.amount;
+        userTotals[b.uid].choices.push(b.choice);
+      }
+
+      // Filter: हटाओ hedgers (big>0 && small>0)
+      const validUsers = Object.entries(userTotals).filter(([uid, t]) => {
+        return !(t.big > 0 && t.small > 0);
+      });
+
+      if (validUsers.length) {
+        // सबसे ज़्यादा total amount
+        const maxTotal = Math.max(...validUsers.map(([, t]) => t.total));
+        const topUsers = validUsers.filter(([, t]) => t.total === maxTotal);
+
+        // Multiple Top Bettors → Normal result (skip loss logic)
+        if (topUsers.length === 1) {
+          const [topUid, topT] = topUsers[0];
+
+          if (maxTotal > lossAmount) {
+            // Top Bettor को हराओ
+            const topChoice = topT.big > 0 ? 'Big' : 'Small';
+            const oppositeBS = topChoice === 'Big' ? 'Small' : 'Big';
+
+            // Opposite BS के candidates (0-9) निकालो
+            const candidates = [];
+            for (let n = 0; n <= 9; n++) {
+              const bs = n >= 5 ? 'Big' : 'Small';
+              if (bs !== oppositeBS) continue;
+              const col = (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
+              candidates.push({ n, col });
+            }
+
+            // Top Bettor ने Colour/Number पर भी bet लगाई है क्या?
+            const topUserBets = bets.filter(b => b.uid === topUid);
+            const topColours = topUserBets.filter(b => b.choice_type === 'colour').map(b => b.choice);
+            const topNumbers = topUserBets.filter(b => b.choice_type === 'number').map(b => String(b.choice));
+
+            // उन candidates में से जो Top Bettor की colour/number से न टकराए
+            let filtered = candidates.filter(c => {
+              if (topColours.includes(c.col)) return false;
+              if (topNumbers.includes(String(c.n))) return false;
+              return true;
+            });
+
+            // अगर सब filter हो गए तो सभी candidates में से random
+            const pickFrom = filtered.length ? filtered : candidates;
+            const randomPick = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+
+            finalResult = {
+              mode, round, period: String(round),
+              number: randomPick.n,
+              colour: randomPick.col,
+              bigSmall: oppositeBS
+            };
+          }
+          // else: maxTotal <= lossAmount → Normal result (autoResult) रहेगा
+        }
+        // else: multiple top → Normal result रहेगा
+      }
+    }
+  }
+  // ══════════════════════════════════════════
+  //   Force Mode (अगर ON है — note: Loss Mode और Force Mode exclusive)
+  // ══════════════════════════════════════════
+  else if (forceMode) {
     const bets = await Bet.find({ mode, round }).lean();
     if (bets.length) {
       let bigT = 0, smallT = 0, redT = 0, greenT = 0, violetT = 0;
@@ -721,20 +837,22 @@ async function checkChannels(userId) {
   return missing;
 }
 
+// ✅ Force Join — Style के साथ
 async function sendForceJoin(chatId, missing) {
   await refreshChannelLinks();
   const linkMap = (await getSetting('channel_links')) || {};
-  const buttons = missing.map((ch, i) => {
+  const rows = missing.map((ch, i) => {
     const link = linkMap[ch]?.link || `https://t.me/${ch.replace('@', '')}`;
-    return [{ text: `📢 Join Channel ${i + 1}`, url: link }];
+    return [iurl(`📢 Join Channel ${i + 1}`, link, 'primary')];
   });
-  buttons.push([{ text: '✅ I Joined', callback_data: 'check_join' }]);
-  await sendMsg(chatId,
+  rows.push([ibtn('✅ I Joined', 'check_join', 'success')]);
+  await sendInline(chatId,
     '╔═══〔 🔥 JOIN REQUIRED 〕═══╗\n🚀 Bot use karne ke liye sabhi channels join karo!\n\n👉 Neeche diye links se join karo\n✅ Join karne ke baad "I Joined" dabao\n╚══════════════════════╝',
-    { reply_markup: { inline_keyboard: buttons } }
+    rows
   );
 }
 
+// ✅ Main Keyboard (Reply Keyboard — style नहीं support, वैसा ही रहेगा)
 function mainKb() {
   return {
     keyboard: [
@@ -746,6 +864,17 @@ function mainKb() {
     resize_keyboard: true
   };
 }
+
+// ✅ Inline Menu (Style के साथ) — Welcome message के नीचे
+function mainInlineMenu() {
+  return [
+    [ibtn('🎮 Play Game', 'menu_play', 'primary'), ibtn('💰 Balance', 'menu_balance', 'primary')],
+    [ibtn('➕ Deposit', 'menu_deposit', 'success'), ibtn('👥 Refer', 'menu_refer', 'primary')],
+    [ibtn('🎁 Daily Bonus', 'menu_daily', 'success'), ibtn('🏆 Leaderboard', 'menu_lb', 'primary')],
+    [ibtn('❓ Help', 'menu_help', 'primary')]
+  ];
+}
+
 function safe(fn) {
   return async (...args) => { try { await fn(...args); } catch (e) { console.error('Handler error:', e.message); } };
 }
@@ -775,6 +904,9 @@ const WELCOME_TEXT = (name, uid) => `✨━━━━━━━━━━━━━�
 ✨ READY TO WIN BIG ✨`;
 
 if (IS_PRIMARY) {
+  // ══════════════════════════════════════════
+  //   /start — Welcome with Style Inline + Reply KB
+  // ══════════════════════════════════════════
   bot.onText(/\/start(?:\s+(.+))?/, safe(async (msg, match) => {
     const uid = String(msg.from.id);
     const from = msg.from;
@@ -802,9 +934,14 @@ if (IS_PRIMARY) {
       }
     }
 
+    // ✅ Welcome + Inline Menu (Style) + Reply Keyboard
     await sendMsg(msg.chat.id, WELCOME_TEXT(from.first_name, from.id), { reply_markup: mainKb() });
+    await sendInline(msg.chat.id, '👇 Quick Menu:', mainInlineMenu());
   }));
 
+  // ══════════════════════════════════════════
+  //   Message Handler — Reply Keyboard + States
+  // ══════════════════════════════════════════
   bot.on('message', safe(async (msg) => {
     if (!msg.from) return;
     const uid = String(msg.from.id);
@@ -824,10 +961,11 @@ if (IS_PRIMARY) {
       if (missing.length) return await sendForceJoin(chatId, missing);
     }
 
+    // ✅ Play Game — Style button
     if (txt === '🎮 Play Game') {
       if (!WEBAPP_URL) return sendMsg(chatId, '⚠️ WEBAPP_URL missing');
-      return sendMsg(chatId, '🎮 RTF Colour Prediction\n\nMini-app open करो:',
-        { reply_markup: { inline_keyboard: [[{ text: '🎨 Open Mini-App', web_app: { url: WEBAPP_URL } }]] } });
+      return sendInline(chatId, '🎮 RTF Colour Prediction\n\nMini-app open करो:',
+        [[iurl('🎨 Open Mini-App', WEBAPP_URL, 'success')]]);
     }
 
     if (txt === '💰 Balance') {
@@ -876,6 +1014,7 @@ if (IS_PRIMARY) {
     if (txt === '❓ Help') return sendMsg(chatId, `📖 HELP\n🎮 Play — Mini-app\n💰 Balance\n➕ Deposit\n👥 Refer\n🎁 Daily Bonus\n\n📱 Withdraw — Mini-App के अंदर (Min ₹100)\n📞 @RTFGAMMING`);
 
     const us = getUS(uid);
+
     if (us.step === 'dep_amount') {
       const amt = parseInt(txt);
       if (isNaN(amt) || amt < 50) return sendMsg(chatId, '❌ Min ₹50');
@@ -889,6 +1028,9 @@ if (IS_PRIMARY) {
       return;
     }
 
+    // ══════════════════════════════════════════
+    //   Admin States — Existing + New
+    // ══════════════════════════════════════════
     if (us.step === 'set_upi' && String(from.id) === String(ADMIN_ID)) {
       await setSetting('upi_id', txt); clearUS(uid); return sendMsg(chatId, `✅ UPI: ${txt}`);
     }
@@ -953,8 +1095,40 @@ if (IS_PRIMARY) {
       clearUS(uid);
       return sendMsg(chatId, `✅ Rejected & refunded ₹${txn.amount}\n📝 Reason: ${txt}`);
     }
+
+    // ✅ NEW: Set All Balances — Number input
+    if (us.step === 'set_all_bal_amount' && String(from.id) === String(ADMIN_ID)) {
+      const amt = parseFloat(txt);
+      if (isNaN(amt) || amt < 0) return sendMsg(chatId, '❌ Invalid number');
+      us.newAllBalance = amt;
+      us.step = 'set_all_bal_confirm';
+      const totalUsers = await User.countDocuments();
+      return sendInline(chatId,
+        `⚠️ सभी ${totalUsers} users का Bonus ₹${amt} कर दिया जाएगा।\n\nConfirm करो:`,
+        [[
+          ibtn('✅ Confirm', 'all_bal_confirm_yes', 'success'),
+          ibtn('❌ Cancel', 'all_bal_confirm_no', 'danger')
+        ]]
+      );
+    }
+
+    // ✅ NEW: User Loss Amount — Amount input
+    if (us.step === 'loss_amount_input' && String(from.id) === String(ADMIN_ID)) {
+      const amt = parseFloat(txt);
+      if (isNaN(amt) || amt <= 0) return sendMsg(chatId, '❌ Valid amount (e.g. 10, 20)');
+      await setSetting('user_loss_amount', amt);
+      await setSetting('user_loss_mode', true);
+      // ✅ Exclusive: Force Mode Auto OFF
+      await setSetting('force_result_mode', false);
+      state.forceResultMode = false;
+      clearUS(uid);
+      return sendMsg(chatId, `✅ User Loss Mode ON\n💰 Loss Amount: ₹${amt}\n⚠️ Force Mode auto OFF कर दिया गया।`);
+    }
   }));
 
+  // ══════════════════════════════════════════
+  //   Photo Handler
+  // ══════════════════════════════════════════
   bot.on('photo', safe(async (msg) => {
     const uid = String(msg.from.id); const chatId = msg.chat.id; const us = getUS(uid);
     if (String(msg.from.id) === String(ADMIN_ID) && us.step === 'set_qr') {
@@ -971,20 +1145,23 @@ if (IS_PRIMARY) {
 
       const txn = await Transaction.create({ uid, type: 'deposit', amount: amt, screenshot_file_id: fileId, status: 'pending' });
       await bot.forwardMessage(ADMIN_ID, chatId, msg.message_id);
-      const adminKb = { inline_keyboard: [[
-        { text: '✅ Approve', callback_data: `d_ok_${uid}_${amt}_${txn._id}` },
-        { text: '❌ Reject', callback_data: `d_no_${uid}_${txn._id}` },
-        { text: '👤 Profile', callback_data: `profile_${uid}` }
-      ]] };
-      await sendMsg(ADMIN_ID,
+      // ✅ Approve/Reject with Style
+      await sendInline(ADMIN_ID,
         `💰 DEPOSIT\n👤 ${u.name} @${u.username || 'N/A'}\n🆔 ${uid}\n💵 ₹${amt}\n🎁 Bonus: ₹${bonus}${isFirstDeposit ? ' (First Time)' : ''}`,
-        { reply_markup: adminKb }
+        [[
+          ibtn('✅ Approve', `d_ok_${uid}_${amt}_${txn._id}`, 'success'),
+          ibtn('❌ Reject', `d_no_${uid}_${txn._id}`, 'danger'),
+          ibtn('👤 Profile', `profile_${uid}`, 'primary')
+        ]]
       );
       clearUS(uid);
       return sendMsg(chatId, '⏳ Screenshot भेज दिया!');
     }
   }));
 
+  // ══════════════════════════════════════════
+  //   Callback Query Handler — All style + New flows
+  // ══════════════════════════════════════════
   bot.on('callback_query', safe(async (q) => {
     const uid = String(q.from.id); const chatId = q.message.chat.id; const msgId = q.message.message_id; const cb = q.data;
 
@@ -993,12 +1170,65 @@ if (IS_PRIMARY) {
       if (missing.length) return bot.answerCallbackQuery(q.id, { text: '❌ Join करो!', show_alert: true });
       await bot.answerCallbackQuery(q.id);
       await getUser(uid, q.from);
-      return sendMsg(chatId, WELCOME_TEXT(q.from.first_name, q.from.id), { reply_markup: mainKb() });
+      await sendMsg(chatId, WELCOME_TEXT(q.from.first_name, q.from.id), { reply_markup: mainKb() });
+      return await sendInline(chatId, '👇 Quick Menu:', mainInlineMenu());
     }
 
     if (q.from.id !== ADMIN_ID) {
       const missing = await checkChannels(q.from.id);
       if (missing.length) { await bot.answerCallbackQuery(q.id, { text: '❌ Join!', show_alert: true }); await sendForceJoin(chatId, missing); return; }
+    }
+
+    // ✅ Menu Inline Callbacks (जो Reply KB जैसा ही काम करेंगे)
+    if (cb === 'menu_play') {
+      await bot.answerCallbackQuery(q.id);
+      if (!WEBAPP_URL) return sendMsg(chatId, '⚠️ WEBAPP_URL missing');
+      return sendInline(chatId, '🎮 RTF Colour Prediction\n\nMini-app open करो:',
+        [[iurl('🎨 Open Mini-App', WEBAPP_URL, 'success')]]);
+    }
+    if (cb === 'menu_balance') {
+      await bot.answerCallbackQuery(q.id);
+      const u = await User.findOne({ uid }); if (!u) return;
+      const total = await getBalance(u);
+      return sendMsg(chatId,
+        `💰 BALANCE DETAILS\n━━━━━━━━━━━━━━━━━━\n💸 Winning (Withdrawable): ₹${u.winning}\n🎁 Bonus: ₹${u.bonus}\n━━━━━━━━━━━━━━━━━━\n💰 TOTAL: ₹${total}`);
+    }
+    if (cb === 'menu_deposit') {
+      await bot.answerCallbackQuery(q.id);
+      getUS(uid).step = 'dep_amount';
+      return sendMsg(chatId, '💰 कितना deposit? (min ₹50)');
+    }
+    if (cb === 'menu_refer') {
+      await bot.answerCallbackQuery(q.id);
+      const u = await User.findOne({ uid }); if (!u) return;
+      const botInfo = await bot.getMe();
+      const link = `https://t.me/${botInfo.username}?start=${uid}`;
+      return sendMsg(chatId, `🎁 REFER & EARN\n━━━━━━━━━━━━━━━━━━━━\n🔗 Your Link:\n${link}`);
+    }
+    if (cb === 'menu_daily') {
+      await bot.answerCallbackQuery(q.id);
+      const u = await getUser(uid, q.from);
+      const today = new Date().toISOString().split('T')[0];
+      if (u.last_bonus === today) return sendMsg(chatId, '❌ आज का bonus ले चुके हो!');
+      const bonusAmount = Number(await getSetting('daily_bonus')) || 3;
+      u.bonus += bonusAmount; u.last_bonus = today; await u.save();
+      return sendMsg(chatId, `🎁 ₹${bonusAmount} daily bonus add हो गया!`);
+    }
+    if (cb === 'menu_lb') {
+      await bot.answerCallbackQuery(q.id);
+      const users = await User.aggregate([
+        { $addFields: { totalBalance: { $add: ['$bonus', '$winning'] } } },
+        { $sort: { totalBalance: -1 } }, { $limit: 10 }
+      ]);
+      if (!users.length) return sendMsg(chatId, '📊 कोई data नहीं');
+      let text = '🏆 TOP 10\n━━━━━━━━━━━━━━━━━━━━\n';
+      const medals = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+      users.forEach((u, i) => { text += `${medals[i]} ${u.name || 'Unknown'}\n💰 ₹${u.totalBalance}\n`; });
+      return sendMsg(chatId, text);
+    }
+    if (cb === 'menu_help') {
+      await bot.answerCallbackQuery(q.id);
+      return sendMsg(chatId, `📖 HELP\n🎮 Play — Mini-app\n💰 Balance\n➕ Deposit\n👥 Refer\n🎁 Daily Bonus\n\n📱 Withdraw — Mini-App के अंदर (Min ₹100)\n📞 @RTFGAMMING`);
     }
 
     if (cb.startsWith('profile_')) {
@@ -1017,7 +1247,7 @@ if (IS_PRIMARY) {
       const isFirstDeposit = !(u.first_deposit_done);
       const bonus = isFirstDeposit ? calcDepositBonus(amt) : 0;
 
-      const updated = await User.findOneAndUpdate(
+      await User.findOneAndUpdate(
         { uid: tUid },
         {
           $inc: { bonus: amt + bonus, total_deposit_ever: amt },
@@ -1039,7 +1269,7 @@ if (IS_PRIMARY) {
       }
 
       await sendMsg(tUid, `✅ DEPOSIT APPROVED!\n💵 ₹${amt}\n🎁 Bonus: ₹${bonus}${isFirstDeposit ? ' (First Time)' : ''}\n💰 Total Added: ₹${amt + bonus}`);
-      return bot.editMessageText(`✅ Deposit ₹${amt} approved for ${tUid}`, { chat_id: chatId, message_id: msgId });
+      return editInline(chatId, msgId, `✅ Deposit ₹${amt} approved for ${tUid}`, []);
     }
 
     if (cb.startsWith('d_no_')) {
@@ -1048,7 +1278,7 @@ if (IS_PRIMARY) {
       const parts = cb.split('_'); const tUid = parts[2]; const txnId = parts[3];
       if (txnId) await Transaction.findByIdAndUpdate(txnId, { status: 'rejected' });
       await sendMsg(tUid, '❌ Deposit reject');
-      return bot.editMessageText('❌ Rejected', { chat_id: chatId, message_id: msgId });
+      return editInline(chatId, msgId, '❌ Rejected', []);
     }
 
     if (cb.startsWith('w_ok_')) {
@@ -1057,7 +1287,7 @@ if (IS_PRIMARY) {
       const parts = cb.split('_'); const tUid = parts[2]; const amt = parseInt(parts[3]); const txnId = parts[4];
       if (txnId) await Transaction.findByIdAndUpdate(txnId, { status: 'approved' });
       await sendMsg(tUid, `✅ Withdrawal ₹${amt} complete! UPI/Bank check करो.`);
-      return bot.editMessageText(`✅ Paid ₹${amt} to ${tUid}`, { chat_id: chatId, message_id: msgId });
+      return editInline(chatId, msgId, `✅ Paid ₹${amt} to ${tUid}`, []);
     }
 
     if (cb.startsWith('w_no_')) {
@@ -1069,6 +1299,29 @@ if (IS_PRIMARY) {
       return sendMsg(chatId, `❌ Reject करने का कारण लिखो (यह यूजर को दिखेगा):\n\nUser: ${tUid} | Amount: ₹${amt}`);
     }
 
+    // ══════════════════════════════════════════
+    //   NEW: Set All Balances Confirm
+    // ══════════════════════════════════════════
+    if (cb === 'all_bal_confirm_yes') {
+      if (q.from.id !== ADMIN_ID) return;
+      await bot.answerCallbackQuery(q.id);
+      const us = getUS(uid);
+      const amt = us.newAllBalance;
+      if (amt === undefined) return sendMsg(chatId, '❌ Expired');
+      clearUS(uid);
+
+      await sendMsg(chatId, `🔄 सभी users का Bonus ₹${amt} कर रहे हैं...`);
+      const result = await User.updateMany({}, { $set: { bonus: amt } });
+      await sendMsg(chatId, `✅ ${result.modifiedCount} users का Bonus ₹${amt} हो गया! (Winning नहीं बदला)`);
+      return;
+    }
+    if (cb === 'all_bal_confirm_no') {
+      if (q.from.id !== ADMIN_ID) return;
+      await bot.answerCallbackQuery(q.id);
+      clearUS(uid);
+      return sendMsg(chatId, '❌ Cancel');
+    }
+
     if (q.from.id !== ADMIN_ID) return bot.answerCallbackQuery(q.id, { text: '❌ Admin', show_alert: true });
     await bot.answerCallbackQuery(q.id);
 
@@ -1076,12 +1329,13 @@ if (IS_PRIMARY) {
     if (cb === 'set_qr') { getUS(uid).step = 'set_qr'; return sendMsg(chatId, '🖼️ QR:'); }
     if (cb === 'set_fwd_ch') { getUS(uid).step = 'set_fwd_ch'; return sendMsg(chatId, '📢 Forward:'); }
     if (cb === 'set_daily_bonus') { getUS(uid).step = 'set_daily_bonus'; return sendMsg(chatId, '💰 Daily Bonus:'); }
+
     if (cb === 'manage_channels') {
       const channels = await getForceChannels();
       let text = '📢 CHANNELS (Private channels के लिए ID डालें):\n'; channels.forEach((ch, i) => { text += `${i+1}. ${ch}\n`; });
-      const buttons = channels.map((ch, i) => ([{ text: `❌ Remove ${ch}`, callback_data: `remove_ch_${i}` }]));
-      buttons.push([{ text: '➕ Add', callback_data: 'add_channel' }], [{ text: '🔙 Back', callback_data: 'admin_back' }]);
-      return sendMsg(chatId, text, { reply_markup: { inline_keyboard: buttons } });
+      const buttons = channels.map((ch, i) => ([ibtn(`❌ Remove ${ch}`, `remove_ch_${i}`, 'danger')]));
+      buttons.push([ibtn('➕ Add', 'add_channel', 'success')], [ibtn('🔙 Back', 'admin_back', 'primary')]);
+      return sendInline(chatId, text, buttons);
     }
     if (cb.startsWith('remove_ch_')) {
       const idx = parseInt(cb.split('_')[2]);
@@ -1095,6 +1349,30 @@ if (IS_PRIMARY) {
     if (cb === 'admin_dm') { getUS(uid).step = 'dm_uid'; return sendMsg(chatId, '📩 UID/@:'); }
     if (cb === 'admin_balance_edit') { getUS(uid).step = 'bal_uid'; return sendMsg(chatId, '💰 UID/@:'); }
     if (cb === 'admin_ban_user') { getUS(uid).step = 'ban_uid'; return sendMsg(chatId, '🚫 UID/@:'); }
+
+    // ✅ NEW: Set All Balances Flow
+    if (cb === 'admin_update_all_balances') {
+      getUS(uid).step = 'set_all_bal_amount';
+      return sendMsg(chatId, '💰 सभी users का Bonus कितना करना है? सिर्फ नंबर भेजो (जैसे 0, 5, 100)');
+    }
+
+    // ✅ NEW: User Loss Amount Flow
+    if (cb === 'admin_loss_mode') {
+      const current = (await getSetting('user_loss_mode')) || false;
+      const forceMode = (await getSetting('force_result_mode')) || false;
+      if (current) {
+        // Already ON → OFF करो
+        await setSetting('user_loss_mode', false);
+        return sendMsg(chatId, '🎯 User Loss Mode: 🔴 OFF');
+      } else {
+        // ON करना है → Force Mode auto OFF चेतावनी
+        let warning = '';
+        if (forceMode) warning = '\n⚠️ Force Mode ON था → Auto OFF हो जाएगा।';
+        getUS(uid).step = 'loss_amount_input';
+        return sendMsg(chatId, `🎯 User Loss Mode ON\n\nLoss Amount कितना सेट करना है? (जैसे 10, 20, 50)${warning}\n\n(Auto: Force Mode OFF हो जाएगा)`);
+      }
+    }
+
     if (cb === 'admin_broadcast') { getUS(uid).step = 'broadcast_wait'; return sendMsg(chatId, '📢 Broadcast — जो भेजना है भेजो। Cancel: /admin'); }
     if (cb === 'broadcast_confirm_yes') {
       const us = getUS(uid); const srcChatId = us.broadcastFromChat; const srcMsgId = us.broadcastMsgId;
@@ -1103,13 +1381,23 @@ if (IS_PRIMARY) {
       return runBroadcast(chatId, srcChatId, srcMsgId, targets);
     }
     if (cb === 'broadcast_confirm_no') { clearUS(uid); return sendMsg(chatId, '❌ Cancel'); }
+
+    // ✅ Force Mode Toggle (exclusive with Loss Mode)
     if (cb === 'toggle_force_result') {
       const current = (await getSetting('force_result_mode')) || false;
+      const lossMode = (await getSetting('user_loss_mode')) || false;
       const next = !current;
+
+      if (next && lossMode) {
+        // Force Mode ON करना है → Loss Mode auto OFF
+        await setSetting('user_loss_mode', false);
+      }
+
       state.forceResultMode = next;
       await setSetting('force_result_mode', next);
-      return sendMsg(chatId, `🎯 Force Result: ${next ? '🟢 ON' : '🔴 OFF'}`);
+      return sendMsg(chatId, `🎯 Force Result: ${next ? '🟢 ON' : '🔴 OFF'}${next && lossMode ? '\n⚠️ Loss Mode auto OFF हो गया।' : ''}`);
     }
+
     if (cb === 'admin_view_webapp_bets') return showWebappBets(chatId);
     if (cb === 'admin_stats') {
       const totalUsers = await User.countDocuments();
@@ -1125,18 +1413,9 @@ if (IS_PRIMARY) {
       await bot.sendDocument(ADMIN_ID, buf, {}, { filename: `backup_${Date.now()}.json`, contentType: 'application/json' });
       return sendMsg(chatId, '✅ Backup sent');
     }
-    if (cb === 'admin_update_all_balances') {
-      await sendMsg(chatId, '🔄 सभी यूजर्स का बैलेंस अपडेट किया जा रहा है...');
-      const users = await User.find({}, 'uid bonus winning').lean();
-      let updatedCount = 0;
-      for (const u of users) {
-        await User.updateOne({ uid: u.uid }, { $set: { bonus: Math.round((u.bonus || 0) * 100) / 100, winning: Math.round((u.winning || 0) * 100) / 100 } });
-        updatedCount++;
-      }
-      return sendMsg(chatId, `✅ सभी ${updatedCount} यूजर्स का बैलेंस अपडेट हो गया!`);
-    }
   }));
 
+  // ── Admin broadcast capture (existing) ──
   bot.on('message', safe(async (msg) => {
     if (!msg.from || String(msg.from.id) !== String(ADMIN_ID)) return;
     const us = getUS(String(msg.from.id));
@@ -1146,14 +1425,19 @@ if (IS_PRIMARY) {
       us.step = 'broadcast_confirm';
       us.broadcastFromChat = msg.chat.id;
       us.broadcastMsgId = msg.message_id;
-      return sendMsg(msg.chat.id, `📢 Preview above\n👥 ${totalUsers} users`,
-        { reply_markup: { inline_keyboard: [[
-          { text: '✅ Send', callback_data: 'broadcast_confirm_yes' },
-          { text: '❌ Cancel', callback_data: 'broadcast_confirm_no' }
-        ]] } });
+      return sendInline(msg.chat.id,
+        `📢 Preview above\n👥 ${totalUsers} users`,
+        [[
+          ibtn('✅ Send', 'broadcast_confirm_yes', 'success'),
+          ibtn('❌ Cancel', 'broadcast_confirm_no', 'danger')
+        ]]
+      );
     }
   }));
 
+  // ══════════════════════════════════════════
+  //   Admin Commands
+  // ══════════════════════════════════════════
   bot.onText(/\/admin/, safe(async (msg) => { if (msg.from.id !== ADMIN_ID) return; await showAdminPanel(msg.chat.id); }));
   bot.onText(/\/ban (.+)/, safe(async (msg, m) => {
     if (msg.from.id !== ADMIN_ID) return;
@@ -1190,6 +1474,9 @@ if (IS_PRIMARY) {
   }));
 }
 
+// ══════════════════════════════════════════
+//   HELPERS
+// ══════════════════════════════════════════
 async function showWebappBets(chatId) {
   let text = '🎮 CURRENT ROUND BETS\n━━━━━━━━━━━━━━━━\n\n';
   let anyData = false;
@@ -1223,27 +1510,37 @@ async function runBroadcast(adminChatId, srcChatId, srcMsgId, users) {
   await sendMsg(adminChatId, `✅ Done\n📤 ${sent}\n🚫 ${blocked}\n❌ ${failed}`);
 }
 
+// ══════════════════════════════════════════
+//   Admin Panel — Style के साथ
+// ══════════════════════════════════════════
 async function showAdminPanel(chatId) {
   const s = await Settings.find({}).lean();
   const m = Object.fromEntries(s.map(x => [x.key, x.value]));
   const dailyBonus = m.daily_bonus || 3;
   const channels = (await getForceChannels()).join(', ') || '(None)';
   const forceMode = m.force_result_mode ? '🟢 ON' : '🔴 OFF';
+  const lossMode = m.user_loss_mode ? '🟢 ON' : '🔴 OFF';
+  const lossAmount = m.user_loss_amount || 0;
   const totalBets = await Bet.countDocuments({ settled: false });
   const totalUsers = await User.countDocuments();
-  await sendMsg(chatId,
-    `⚙️ ADMIN PANEL\n━━━━━━━━━━━━━━━━\n👥 Users: ${totalUsers}\n🎲 Pending Bets: ${totalBets}\n🃏 Force: ${forceMode}\n📱 UPI: ${m.upi_id || process.env.DEFAULT_UPI_ID}\n🖼️ QR: ${m.qr_file_id ? '✅' : '❌'}\n📢 Forward: ${m.forward_channel || '❌'}\n💰 Daily Bonus: ₹${dailyBonus}\n📢 Channels: ${channels}`,
-    { reply_markup: { inline_keyboard: [
-      [{ text: '📱 UPI', callback_data: 'set_upi' }, { text: '🖼️ QR', callback_data: 'set_qr' }],
-      [{ text: '📢 Forward', callback_data: 'set_fwd_ch' }, { text: '💰 Daily', callback_data: 'set_daily_bonus' }],
-      [{ text: '📢 Manage Channels', callback_data: 'manage_channels' }],
-      [{ text: m.force_result_mode ? '🟢 Force: ON' : '🔴 Force: OFF', callback_data: 'toggle_force_result' }],
-      [{ text: '🎲 View Bets', callback_data: 'admin_view_webapp_bets' }],
-      [{ text: '📊 Stats', callback_data: 'admin_stats' }, { text: '💾 Backup', callback_data: 'admin_backup' }],
-      [{ text: '🔄 Update All Balances', callback_data: 'admin_update_all_balances' }],
-      [{ text: '📩 DM', callback_data: 'admin_dm' }, { text: '💰 Edit Bal', callback_data: 'admin_balance_edit' }],
-      [{ text: '🚫 Ban', callback_data: 'admin_ban_user' }, { text: '📢 Broadcast', callback_data: 'admin_broadcast' }]
-    ] } });
+
+  const rows = [
+    [ibtn('📱 UPI', 'set_upi', 'primary'), ibtn('🖼️ QR', 'set_qr', 'primary')],
+    [ibtn('📢 Forward', 'set_fwd_ch', 'primary'), ibtn('💰 Daily', 'set_daily_bonus', 'primary')],
+    [ibtn('📢 Manage Channels', 'manage_channels', 'primary')],
+    [ibtn(m.force_result_mode ? '🟢 Force: ON' : '🔴 Force: OFF', 'toggle_force_result', m.force_result_mode ? 'success' : 'danger')],
+    [ibtn(m.user_loss_mode ? `🎯 Loss Mode: ON (₹${lossAmount})` : '🎯 Loss Mode: OFF', 'admin_loss_mode', m.user_loss_mode ? 'success' : 'danger')],
+    [ibtn('🎲 View Bets', 'admin_view_webapp_bets', 'primary')],
+    [ibtn('📊 Stats', 'admin_stats', 'primary'), ibtn('💾 Backup', 'admin_backup', 'primary')],
+    [ibtn('🔄 Set All Balances', 'admin_update_all_balances', 'primary')],
+    [ibtn('📩 DM', 'admin_dm', 'primary'), ibtn('💰 Edit Bal', 'admin_balance_edit', 'primary')],
+    [ibtn('🚫 Ban', 'admin_ban_user', 'danger'), ibtn('📢 Broadcast', 'admin_broadcast', 'success')]
+  ];
+
+  await sendInline(chatId,
+    `⚙️ ADMIN PANEL\n━━━━━━━━━━━━━━━━\n👥 Users: ${totalUsers}\n🎲 Pending Bets: ${totalBets}\n🃏 Force: ${forceMode}\n🎯 Loss Mode: ${lossMode}${lossMode ? ' (₹' + lossAmount + ')' : ''}\n📱 UPI: ${m.upi_id || process.env.DEFAULT_UPI_ID}\n🖼️ QR: ${m.qr_file_id ? '✅' : '❌'}\n📢 Forward: ${m.forward_channel || '❌'}\n💰 Daily Bonus: ₹${dailyBonus}\n📢 Channels: ${channels}`,
+    rows
+  );
 }
 
 // ══════════════════════════════════════════
