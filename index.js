@@ -788,7 +788,7 @@ async function refreshChannelLinks() {
           } catch (e) {}
         }
         const res = await bot.createChatInviteLink(ch, {
-          member_limit: 1,
+          member_limit: 10000,
           expire_date: Math.floor(Date.now() / 1000) + 12 * 3600
         });
         linkMap[ch] = { link: res.invite_link, created: now };
@@ -864,7 +864,7 @@ const WELCOME_TEXT = (name, uid) => `✨━━━━━━━━━━━━━�
 🆔 ID: ${uid}
 
 ━━━━━━━━━━━━━━━━━━━━━━
-💎 DEPOSIT BONUS (First Time)
+💎 DEPOSIT BONUS 
 ━━━━━━━━━━━━━━━━━━━━━━
 💰 Min ₹50
 💰 ₹100 → 🎁 ₹5 Bonus
