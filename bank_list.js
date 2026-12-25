@@ -1,10 +1,8 @@
 // ══════════════════════════════════════════
 //   BANK LIST + IFSC PREFIX + UPI HANDLES
-//   स्क्रीनशॉट्स में दिख रही सभी बैंक्स + सही IFSC Code Prefix
+//   (Updated: Post Office → India Post Payment Bank,
+//    UPI handles पूरे किए, validateUPI flexible)
 // ══════════════════════════════════════════
-
-// Format: { name: 'Bank Name', ifsc: 'PREFIX' }
-// IFSC का पहला 4 अक्षर = Bank Code (जैसे SBI → SBIN, IPPB → IPOS)
 
 const BANK_LIST = [
   { name: 'State Bank of India', ifsc: 'SBIN' },
@@ -68,15 +66,13 @@ const BANK_LIST = [
   { name: 'Citibank', ifsc: 'CITI' },
   { name: 'Barclays Bank', ifsc: 'BARC' },
   { name: 'Deutsche Bank', ifsc: 'DEUT' },
-  { name: 'India Post Payments Bank', ifsc: 'IPOS' },   // ✅ IPOS0000001
+  { name: 'India Post Payment Bank', ifsc: 'IPOS' },   // ✅ FIXED: Post Office → India Post Payment Bank
   { name: 'Airtel Payments Bank', ifsc: 'AIRP' },
   { name: 'Paytm Payments Bank', ifsc: 'PYTM' },
   { name: 'Fino Payments Bank', ifsc: 'FINO' },
   { name: 'Jio Payments Bank', ifsc: 'JIOP' },
   { name: 'NSDL Payments Bank', ifsc: 'NSPB' },
   { name: 'Aditya Birla Payments Bank', ifsc: 'ABPB' },
-  { name: 'Post Office Savings Bank', ifsc: 'IPOS' },
-  // Regional Rural Banks (स्क्रीनशॉट में दिख रही हैं)
   { name: 'Baroda Uttar Pradesh Gramin Bank', ifsc: 'BARB' },
   { name: 'Baroda Rajasthan Kshetriya Gramin Bank', ifsc: 'BARB' },
   { name: 'Baroda Gujarat Gramin Bank', ifsc: 'BARB' },
@@ -104,7 +100,6 @@ const BANK_LIST = [
   { name: 'Uttarakhand Gramin Bank', ifsc: 'UTGB' },
   { name: 'Uttar Bihar Gramin Bank', ifsc: 'UBGB' },
   { name: 'Vidharbha Konkan Gramin Bank', ifsc: 'VKGB' },
-  // Co-operative Banks (स्क्रीनशॉट में)
   { name: 'Abhyudaya Co-op Bank Ltd', ifsc: 'ABHY' },
   { name: 'Apna Sahakari Bank', ifsc: 'ASBL' },
   { name: 'Cosmos Co-operative Bank Ltd', ifsc: 'COSB' },
@@ -139,52 +134,59 @@ const BANK_LIST = [
   { name: 'HDFC Bank', ifsc: 'HDFC' }
 ];
 
-// ── UPI Handles (लोकप्रिय) ──
+// ✅ UPI Handles — सभी common + कुछ नए
 const UPI_HANDLES = [
   'ybl', 'okaxis', 'oksbi', 'okhdfcbank', 'okicici',
   'paytm', 'apl', 'axl', 'ibl', 'upi', 'jio', 'airtel',
   'fbl', 'pockets', 'barodampay', 'kotak811', 'indus',
   'yapl', 'sliceaxis', 'naviaxis', 'fam', 'freecharge',
   'mobikwik', 'amazonpay', 'icici', 'hdfcbank', 'sbi',
-  'axis', 'ybl', 'okbizaxis', 'payu', 'phonepe', 'gpay',
+  'axis', 'okbizaxis', 'payu', 'phonepe', 'gpay',
   'bhim', 'unionbank', 'idfcbank', 'dbs', 'rbl', 'yesbank',
   'hsbc', 'citi', 'baroda', 'pnb', 'canara', 'iob', 'central',
   'uco', 'indianbank', 'federal', 'southindian', 'karnataka',
-  'tmb', 'cub', 'dhanlaxmi', 'jkb', 'nainital', 'sbi', 'oksbi',
+  'tmb', 'cub', 'dhanlaxmi', 'jkb', 'nainital', 'oksbi',
   'kotak', 'xyz', 'aubank', 'equitas', 'fincare', 'jana',
   'suryoday', 'utkarsh', 'ujjivan', 'esaf', 'au', 'payzapp',
-  'myicici', 'hdfcbank', 'okhdfcbank', 'okicici', 'oksbi',
-  'okaxis', 'ybl', 'paytm', 'apl', 'axl', 'ibl', 'upi'
+  'myicici', 'okhdfcbank', 'okicici', 'oksbi', 'okaxis',
+  'ybl', 'paytm', 'apl', 'axl', 'ibl', 'upi',
+  'phonepe', 'gpay', 'amazonpay', 'mobikwik', 'freecharge',
+  'slice', 'navi', 'fam', 'pockets', 'indus', 'jkb',
+  'barodampay', 'kotak811', 'unionbank', 'idfcbank',
+  'dbs', 'rbl', 'yesbank', 'hsbc', 'citi', 'pnb', 'canara',
+  'baroda', 'iob', 'central', 'uco', 'indianbank', 'federal',
+  'southindian', 'karnataka', 'tmb', 'cub', 'dhanlaxmi',
+  'nainital', 'aubank', 'equitas', 'fincare', 'jana',
+  'suryoday', 'utkarsh', 'ujjivan', 'esaf', 'au', 'payzapp',
+  'myicici'
 ];
 
 // ══════════════════════════════════════════
 //   VALIDATION FUNCTIONS
 // ══════════════════════════════════════════
 
-// ✅ IFSC Validation: 11 chars, पहले 4 = Bank Code, 5वां = 0
+// ✅ IFSC Validation
 function validateIFSC(bankName, ifsc) {
   if (!ifsc || typeof ifsc !== 'string') return false;
   const ifscUpper = ifsc.trim().toUpperCase();
   if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscUpper)) return false;
 
-  // बैंक ढूँढो
   const bank = BANK_LIST.find(b => b.name.toLowerCase() === bankName.toLowerCase());
   if (!bank) return false;
 
-  // IFSC का पहले 4 अक्षर बैंक के prefix से मैच करें
   return ifscUpper.startsWith(bank.ifsc.toUpperCase());
 }
 
-// ✅ UPI Validation: name@handle format, handle लिस्ट में होना चाहिए
+// ✅ UPI Validation — flexible regex (min 1 char, case-insensitive)
 function validateUPI(upiId) {
   if (!upiId || typeof upiId !== 'string') return false;
   const upi = upiId.trim().toLowerCase();
-  if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return false;
+  // ✅ min 1 character before @, case-insensitive
+  if (!/^[a-z0-9._-]{1,}@[a-z]{2,}$/.test(upi)) return false;
   const handle = upi.split('@')[1];
   return UPI_HANDLES.includes(handle);
 }
 
-// ✅ Bank list (frontend के लिए — unique names)
 function getBankList() {
   const seen = new Set();
   const list = [];
