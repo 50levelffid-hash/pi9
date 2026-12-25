@@ -77,7 +77,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
 .bigcount span{background:#374151f0;color:#fbbf24;font-size:140px;font-weight:900;border-radius:22px;padding:10px 32px;line-height:1}
 .offline-banner{background:#7f1d1d;color:#fff;padding:8px;text-align:center;font-weight:800;font-size:12px;border-radius:8px;margin:8px 0;display:none}
 
-/* ── BDG Style Result Popup ── */
 .resultpop{display:none;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.75);align-items:center;justify-content:center}
 .resultcard{background:linear-gradient(160deg,#ff9a44,#fc6076);border:3px solid #fff3;border-radius:24px;padding:20px 16px;text-align:center;max-width:330px;width:88%;box-shadow:0 16px 48px rgba(0,0,0,.8);position:relative}
 .resultcard.loss{background:linear-gradient(160deg,#94a3b8,#64748b)}
@@ -94,7 +93,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
 .resAuto{color:#fff;font-size:11px;margin-top:6px;opacity:.95;font-weight:700}
 .resultcard button{background:#fff;border:0;border-radius:999px;padding:8px 24px;font-weight:900;font-size:14px;cursor:pointer;color:#111;margin-top:10px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
 
-/* ── My History Cards & Detail ── */
 .betcard{display:flex;align-items:center;gap:10px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
 .betbadge{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff;flex-shrink:0;padding:4px;text-align:center}
 .betbadge.Small{background:#2563eb}.betbadge.Big{background:#d97706}
@@ -111,7 +109,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
 .detailrow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #262626;font-size:13px}
 .detailrow b{color:#9ca3af;font-weight:600}
 
-/* ── Withdraw Page ── */
 .wdpage{display:none;position:fixed;inset:0;z-index:40;background:#0a0a0a;overflow-y:auto}
 .wdwrap{max-width:480px;margin:0 auto;padding:12px 12px 60px}
 .wdtop{display:flex;align-items:center;justify-content:space-between;padding:8px 0 14px}
@@ -155,7 +152,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
 .wdline b{color:#9ca3af;font-weight:600}
 .wdremark{background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:8px;margin-top:6px;color:#cbd5e1}
 
-/* Add Beneficiary Modal */
 .modalbg{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.8);align-items:flex-end}
 .modal{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:auto;background:#141414;border-radius:22px 22px 0 0;border-top:2px solid #f59e0b;max-height:92vh;overflow-y:auto}
 .modalhead{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:14px;text-align:center;font-weight:900;font-size:16px;border-radius:22px 22px 0 0}
@@ -227,7 +223,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
 <div class="toast" id="toast"></div>
 <div class="bigcount" id="bigcount"><span id="bc1">0</span><span id="bc2">5</span></div>
 
-<!-- BDG Style Result Popup -->
 <div class="resultpop" id="resultpop">
   <div class="resultcard" id="resultCard">
     <div class="resIconBadge" id="resEmoji">🚀</div>
@@ -260,22 +255,17 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     WITHDRAW PAGE (BDG STYLE)
-     ══════════════════════════════════════════ -->
 <div class="wdpage" id="wdPage">
   <div class="wdwrap">
     <div class="wdtop">
       <button class="wdback" id="wdBack">← Back</button>
       <div class="wdtitle">Withdraw</div>
     </div>
-
     <div class="wdbalcard">
       <div class="lbl">Available balance</div>
       <div class="amt" id="wdBalance">₹0</div>
       <button class="ref" id="wdRefresh">↻</button>
     </div>
-
     <div class="wdpm">
       <div class="wdpmhead">Payment Method</div>
       <div class="wdpmtabs">
@@ -283,7 +273,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
         <button class="wdpmtab" id="pmBank">🏦 BANK CARD</button>
       </div>
     </div>
-
     <div class="wdben" id="wdBenBox">
       <div class="wdbenbox" id="wdBenAdd">
         <div style="font-size:28px">+</div>
@@ -297,7 +286,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
       </div>
       <div class="wdwarn" id="wdWarn" style="display:none">Need to add beneficiary information to be able to withdraw money</div>
     </div>
-
     <div class="wdamtbox">
       <div class="wdchips" id="wdChips"></div>
       <input class="wdinput" id="wdAmount" type="number" placeholder="Please enter the amount" min="100">
@@ -305,7 +293,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
       <div class="wdrow"><span>Withdrawal amount received</span><b id="wdReceive">₹0.00</b></div>
       <button class="wdbtn" id="wdSubmit" disabled>Withdraw</button>
     </div>
-
     <div class="wdrules">
       <div class="rl">◆ Need to bet <span id="wdNeedBet">₹0.00</span> to be able to withdraw</div>
       <div class="rl">◆ Withdraw time 00:00-23:59</div>
@@ -314,7 +301,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
       <div>◆ Please check your registered bank information again before making a withdrawal. If your registered bank information is incorrect, our company will not be responsible for any losses you may incur.</div>
       <div>◆ If your registered bank information is incorrect, please contact customer service.</div>
     </div>
-
     <div class="wdhist" id="wdHist">
       <h3>Withdrawal history</h3>
       <div id="wdHistList"></div>
@@ -322,7 +308,6 @@ th{color:#9ca3af;font-weight:800;font-size:12px}
   </div>
 </div>
 
-<!-- Add Beneficiary Modal -->
 <div class="modalbg" id="benModal">
   <div class="modal">
     <div class="modalhead" id="benModalTitle">Add UPI</div>
@@ -345,7 +330,7 @@ let qty = 1;
 let mult = 1;
 let quickMult = 1;
 let myBets = [];
-let shownPopups = new Set(); // ✅ नया: एक बेट का पॉपअप सिर्फ 1 बार
+let shownPopups = new Set();
 let soundOn = false;
 let audioCtx = null;
 let lastTick = -1;
@@ -355,16 +340,14 @@ let balance = { bonus: 0, winning: 0, total: 0 };
 let betInFlight = false;
 let syncing = false;
 
-// Withdraw state
 let wdInfo = null;
-let wdType = 'upi'; // 'upi' | 'bank'
-let wdBeneficiary = null; // saved UPI/Bank
+let wdType = 'upi';
+let wdBeneficiary = null;
 
 const $ = id => document.getElementById(id);
 const colourOf = n => (n === 0 || n === 5) ? 'violet' : (n % 2 === 0 ? 'red' : 'green');
 const fmt = n => Number(n || 0).toFixed(2).replace(/\.00$/, '');
 
-// ── Stable Fingerprint ──
 async function getFingerprint() {
   try {
     const parts = [
@@ -399,7 +382,6 @@ async function getFingerprint() {
   } catch(e) {}
 })();
 
-// ── Sound ──
 document.addEventListener('pointerdown', () => {
   if (!audioCtx) {
     try {
@@ -456,7 +438,6 @@ function toast(msg) {
   t._tm = setTimeout(() => t.style.display = 'none', 2400);
 }
 
-// ── Build modes (✅ WinGo नाम) ──
 [30, 60, 180, 300].forEach(m => {
   const b = document.createElement('button');
   b.className = 'mode' + (m === mode ? ' on' : '');
@@ -473,7 +454,6 @@ function toast(msg) {
   $('modes').appendChild(b);
 });
 
-// Build numbers
 for (let i = 0; i < 10; i++) {
   const b = document.createElement('button');
   b.className = 'nbtn ' + colourOf(i);
@@ -482,7 +462,6 @@ for (let i = 0; i < 10; i++) {
   $('nums').appendChild(b);
 }
 
-// Build multipliers
 [1, 5, 10, 20, 50, 100].forEach(m => {
   const b = document.createElement('button');
   b.className = 'chip' + (m === 1 ? ' on' : '');
@@ -504,7 +483,6 @@ for (let i = 0; i < 10; i++) {
   $('sheetMults').appendChild(c);
 });
 
-// Build base amounts
 [1, 5, 10, 50, 100].forEach(v => {
   const b = document.createElement('button');
   b.className = 'chip' + (v === 1 ? ' on' : '');
@@ -667,8 +645,6 @@ async function sync() {
     const label = mode === 30 ? 'WinGo 30sec' : mode === 60 ? 'WinGo 1Min' : mode === 180 ? 'WinGo 3Min' : 'WinGo 5Min';
     $('modeName').textContent = label;
     $('period').textContent = 'Period #' + d.period;
-
-    // ✅ Game History में अब 10 बॉल्स (पहले 5 थे)
     $('last5').innerHTML = d.history.slice(0, 10).map(r =>
       `<div class="ball ${r.colour}">${r.number}</div>`
     ).join('');
@@ -687,34 +663,24 @@ async function sync() {
   }
 }
 
-// ✅ FIX: एक बेट का popup सिर्फ एक बार दिखेगा
 async function settleMyBets() {
   for (const b of myBets.filter(x => x.result === 'pending' && x.mode === mode && x.round < curRound)) {
-    // अगर इस बेट का popup पहले ही दिख चुका है, तो स्किप करो
     if (shownPopups.has(b._id)) continue;
-
     try {
       const r = await fetch(`/api/result?mode=${b.mode}&round=${b.round}`).then(res => res.json());
       if (r.error) continue;
 
       let win = false;
       let m = 1;
-      if (b.choice_type === 'bigsmall') {
-        win = b.choice === r.bigSmall;
-        m = 1.92;
-      } else if (b.choice_type === 'colour') {
-        win = b.choice === r.colour;
-        m = b.choice === 'violet' ? 4.32 : 1.92;
-      } else if (b.choice_type === 'number') {
-        win = String(b.choice) === String(r.number);
-        m = 8.64;
-      }
+      if (b.choice_type === 'bigsmall') { win = b.choice === r.bigSmall; m = 1.92; }
+      else if (b.choice_type === 'colour') { win = b.choice === r.colour; m = b.choice === 'violet' ? 4.32 : 1.92; }
+      else if (b.choice_type === 'number') { win = String(b.choice) === String(r.number); m = 8.64; }
 
       const prize = win ? Math.round(b.amount * m * 100) / 100 : 0;
       if (win) playWinSound();
 
       showResultPopup(win, r, prize, b.amount);
-      shownPopups.add(b._id); // ✅ Mark as shown
+      shownPopups.add(b._id);
 
       $('status').innerHTML = win
         ? `🏆 Jeet gaye! Result ${r.number} ${r.colour} ${r.bigSmall}. +₹${fmt(prize)}`
@@ -759,8 +725,6 @@ async function loadMyBets() {
     const d = await fetch('/api/my-bets?mode=' + mode + '&initData=' + encodeURIComponent(INIT_DATA)).then(r => r.json());
     if (d.bets) {
       myBets = d.bets;
-      // ✅ जो बेट्स पहले से settled हैं, उन्हें shownPopups में डाल दो
-      // (ताकि ऐप खोलने पर पुरानी Loss का popup न आए)
       for (const b of myBets) {
         if (b.result !== 'pending') shownPopups.add(b._id);
       }
@@ -822,10 +786,6 @@ $('myTab').onclick = () => {
   loadMyBets().then(renderMyHistory);
 };
 
-// ══════════════════════════════════════════
-//   WITHDRAW SYSTEM
-// ══════════════════════════════════════════
-
 const WD_CHIPS = [100, 500, 1000, 2000, 5000, 10000, 30000, 50000];
 WD_CHIPS.forEach(v => {
   const b = document.createElement('button');
@@ -845,10 +805,7 @@ $('openWithdrawBtn').onclick = async () => {
   await refreshWd();
 };
 
-$('wdBack').onclick = () => {
-  $('wdPage').style.display = 'none';
-};
-
+$('wdBack').onclick = () => { $('wdPage').style.display = 'none'; };
 $('wdRefresh').onclick = () => refreshWd();
 
 $('pmUpi').onclick = () => {
@@ -856,7 +813,6 @@ $('pmUpi').onclick = () => {
   $('pmUpi').classList.add('on'); $('pmBank').classList.remove('on');
   loadBeneficiaryForType();
 };
-
 $('pmBank').onclick = () => {
   wdType = 'bank';
   $('pmBank').classList.add('on'); $('pmUpi').classList.remove('on');
@@ -996,7 +952,6 @@ $('wdSubmit').onclick = async () => {
   }
 };
 
-// ── Beneficiary Modal ──
 async function openBenModal(isEdit) {
   $('benModal').style.display = 'flex';
   const isUpi = wdType === 'upi';
@@ -1044,10 +999,12 @@ async function saveUpi() {
   const upi_id = $('mUpiId').value.trim();
   const upi_id2 = $('mUpiId2').value.trim();
 
-  if (!upi_name) return toast('❌ UPI Name');
-  if (!/^\d{10}$/.test(phone)) return toast('❌ 10-digit phone');
-  if (upi_id !== upi_id2) return toast('❌ UPI ID match नहीं');
-  if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi_id)) {
+  if (!upi_name) return toast('❌ UPI Name खाली है');
+  if (!/^\d{10}$/.test(phone)) return toast('❌ 10-digit phone number');
+  if (!upi_id) return toast('❌ UPI ID खाली है');
+  if (upi_id !== upi_id2) return toast('❌ दोनों UPI ID match नहीं कर रहे');
+  // ✅ Flexible regex: min 1 char before @, case-insensitive
+  if (!/^[a-zA-Z0-9._-]{1,}@[a-zA-Z]{2,}$/.test(upi_id)) {
     $('errUpi').style.display = 'block';
     return;
   }
@@ -1104,7 +1061,6 @@ async function saveBank() {
   }
 }
 
-// ── Timer display ──
 setInterval(() => {
   const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
   const mm = String(Math.floor(left / 60)).padStart(2, '0');
@@ -1128,7 +1084,6 @@ setInterval(() => {
   if (left <= 0 && !syncing) sync();
 }, 200);
 
-// ── Start ──
 sync();
 setInterval(sync, 5000);
 setInterval(loadMyBets, 15000);
